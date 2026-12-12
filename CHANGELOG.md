@@ -1,0 +1,15 @@
+# Changelog
+
+## [0.2.0](https://github.com/jLemmings/WODRepLog/compare/v0.1.5...v0.2.0) (2026-12-12)
+
+
+### Features
+
+* add release please ([#142](https://github.com/jLemmings/WODRepLog/issues/142)) ([f49a8c9](https://github.com/jLemmings/WODRepLog/commit/f49a8c9d46faf05b218df1e8b7086ffe9fba7f07))
+* rework ui ([#145](https://github.com/jLemmings/WODRepLog/issues/145)) ([6325793](https://github.com/jLemmings/WODRepLog/commit/6325793422732cbef26eacb50658330baf6b2366))
+
+
+### Bug Fixes
+
+* individual install ([#146](https://github.com/jLemmings/WODRepLog/issues/146)) ([41dc834](https://github.com/jLemmings/WODRepLog/commit/41dc8342e873aecfb035814e9a355c330e455df1))
+* update groovy xml ([#147](https://github.com/jLemmings/WODRepLog/issues/147)) ([c543fb1](https://github.com/jLemmings/WODRepLog/commit/c543fb1f70b0e4f34cbe3a2733d38815077e783b))
