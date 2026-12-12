@@ -1,4 +1,4 @@
-﻿name: Build Dev
+name: Build Dev
 
 on:
   push:
@@ -12,6 +12,9 @@ jobs:
     env:
       # Setup env variables that will be used throughout the workflow
       JAVA_VERSION: 21
+      # Installs as "WODRepLog Dev" (ch.joshuahemmings.wodreplog.dev), next to
+      # the Play Store app. See android/app/build.gradle.
+      DEV_BUILD: true
 
     steps:
       # Checkout repository codebase
@@ -41,6 +44,9 @@ jobs:
       - name: Analyze project
         run: flutter analyze
 
+      - name: Run tests
+        run: flutter test
+
       - name: flutter doctor --verbose
         run: flutter doctor --verbose
 
@@ -62,6 +68,7 @@ jobs:
             echo "ANDROID_KEY_ALIAS=$DEV_KEY_ALIAS" >> "$GITHUB_ENV"
             echo "ANDROID_KEY_PASSWORD=$DEV_KEY_PASSWORD" >> "$GITHUB_ENV"
           else
+            echo "::warning::ANDROID_DEV_* secrets are missing. Signing with a throwaway key, so this APK cannot update a previously installed dev build."
             KEYSTORE="android/app/debug.keystore"
             if [ ! -f "$KEYSTORE" ]; then
               keytool -genkeypair -v \
@@ -91,33 +98,24 @@ jobs:
           echo "VERSION_NAME=${{ steps.version.outputs.new_version }}" >> "$GITHUB_ENV"
           echo "VERSION_CODE=${{ steps.version.outputs.version_code }}" >> "$GITHUB_ENV"
 
-      - name: Build release APK
-        run: flutter build apk --split-per-abi
+      - name: Build release APKs
+        id: apk
+        run: |
+          flutter build apk
+          flutter build apk --split-per-abi
+          mkdir -p dist
+          SHORT_SHA="${GITHUB_SHA::7}"
+          for f in build/app/outputs/flutter-apk/app-*release.apk; do
+            name="$(basename "$f" .apk)"
+            cp "$f" "dist/wodreplog-dev-${name#app-}-${SHORT_SHA}.apk"
+          done
+          ls -l dist
+          echo "artifact=wodreplog-dev-$(printf %s "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-')-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
-      - name: Upload release APK
-        if: success()
+      - name: Upload APKs
         uses: actions/upload-artifact@v7
         with:
-          name: app-arm64-v8a-${{ github.sha }}
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          name: ${{ steps.apk.outputs.artifact }}
+          path: dist/*.apk
           if-no-files-found: error
-
-      - name: Upload release APK
-        if: success()
-        uses: actions/upload-artifact@v7
-        with:
-          name: app-armeabi-v7a-${{ github.sha }}
-          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-          if-no-files-found: error
-
-      - name: Upload release APK
-        if: success()
-        uses: actions/upload-artifact@v7
-        with:
-          name: app-x86_64-${{ github.sha }}
-          path: build/app/outputs/flutter-apk/app-x86_64-release.apk
-          if-no-files-found: error
-
-
-          
-
+          retention-days: 30

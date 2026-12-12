@@ -1,7 +1,6 @@
 plugins {
     id "com.android.application"
-    id "org.jetbrains.kotlin.android"
-    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id "dev.flutter.flutter-gradle-plugin"
 }
 
@@ -61,10 +60,14 @@ def debugKeystoreFile = debugKeystorePath ? new File(debugKeystorePath) : null
 def hasDebugKeystore = debugKeystoreFile != null && debugKeystoreFile.exists()
 def useDebugSigningForRelease =
         (System.getenv("USE_DEBUG_SIGNING_FOR_RELEASE") ?: "false").toBoolean()
+// Feature-branch builds (CI "Build Dev") install as a separate app so they can
+// sit next to the Play Store version without touching its data.
+def isDevBuild = (System.getenv("DEV_BUILD") ?: "false").toBoolean()
 
 android {
     namespace = "ch.joshuahemmings.wodreplog"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler 13 requires compileSdk 37 (Flutter defaults to 36).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -81,8 +84,14 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = (System.getenv("VERSION_CODE") ?: flutterVersionCode).toInteger()
         versionName = System.getenv("VERSION_NAME") ?: flutterVersionName
-        
 
+        if (isDevBuild) {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appLabel"] = "WODRepLog Dev"
+        } else {
+            manifestPlaceholders["appLabel"] = "WODRepLog"
+        }
     }
 
     signingConfigs {

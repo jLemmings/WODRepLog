@@ -1,212 +1,444 @@
 {
   "@@locale": "en",
   "appTitle": "WODRepLog",
-  "appDescription": "Proof-ready recording and timers",
-  "homeQuestion": "What are you doing today?",
-  "homeSubtitle": "Start a qualification recording or build a standalone workout timer.",
-  "recordProofTitle": "Record Proof",
-  "recordProofSubtitle": "Film qualification workouts with embedded athlete, event, workout, and timer overlays.",
-  "cameraEyebrow": "Camera",
-  "workoutTimerTitle": "Workout Timer",
-  "workoutTimerSubtitle": "Run AMRAP, EMOM, For Time, or Tabata timers with clear workout-specific color cues.",
-  "timerEyebrow": "Timer",
+  "tabWorkout": "Workout",
+  "tabHistory": "History",
+  "tabStats": "Stats",
   "settings": "Settings",
-  "preferredLanguage": "Preferred language",
-  "selectLanguage": "Select language",
-  "englishLanguage": "English",
-  "germanLanguage": "German",
-  "athleteGreeting": "Athlete: {name}",
-  "@athleteGreeting": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "versionLabel": "Version {version}",
-  "@versionLabel": {
-    "placeholders": {
-      "version": {}
-    }
-  },
-  "chooseFormatTitle": "Choose format",
-  "chooseFormatSubtitle": "Each timer keeps the controls simple and uses its own color while running.",
-  "configure": "Configure",
-  "amrapTitle": "AMRAP",
-  "amrapDescription": "As many reps as possible within the clock you set.",
-  "amrapCardDescription": "As many rounds or reps as possible.",
-  "forTimeTitle": "For Time",
-  "forTimeDescription": "Race the clock and capture your best effort.",
-  "forTimeCardDescription": "Race a target time or time cap.",
-  "emomTitle": "EMOM",
-  "emomDescription": "Every minute on the minute with automated prompts.",
-  "emomCardDescription": "Repeat work every minute or interval.",
-  "tabataTitle": "Tabata",
-  "tabataDescription": "Alternate intense work and purposeful rest.",
-  "tabataCardDescription": "Alternate work and rest rounds.",
-  "duration": "Duration",
-  "durationMinutes": "Duration (minutes)",
-  "durationHelper": "Tap to adjust minutes and seconds.",
-  "durationMinutesHelper": "Timer counts down from the duration you set.",
-  "timeCap": "Time cap",
-  "timeCapMinutes": "Time cap (minutes)",
-  "timeCapHelper": "Tap to pick minutes and seconds for your cap.",
-  "timeCapMinutesHelper": "Timer counts up, showing the time cap and remaining time.",
-  "rounds": "Rounds",
-  "roundsHelper": "Total work intervals you want to complete.",
-  "tabataRoundsHelper": "Number of cycles you want to complete.",
-  "intervalLength": "Interval length",
-  "intervalLengthSeconds": "Interval length (seconds)",
-  "intervalLengthHelper": "Minutes and seconds for each round.",
-  "intervalLengthSecondsHelper": "Length of each work period before the next start.",
-  "workInterval": "Work interval",
-  "workIntervalHelper": "Minutes and seconds for effort.",
-  "restInterval": "Rest interval",
-  "restIntervalHelper": "Dial in recovery between rounds.",
-  "startTimer": "Start Timer",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
   "done": "Done",
-  "timerTitle": "Timer",
-  "workout": "Workout",
+  "leave": "Leave",
+  "notes": "Notes",
+  "notesHint": "How did it feel? Scaling, weights used…",
+  "chooseFormatTitle": "What's the workout today?",
+  "chooseFormatSubtitle": "Pick a format. Adjust it on the next screen.",
+  "amrapTitle": "AMRAP",
+  "amrapDescription": "As many rounds as possible",
+  "emomTitle": "EMOM",
+  "emomDescription": "Every minute on the minute",
+  "forTimeTitle": "For Time",
+  "forTimeDescription": "Race the clock, tap finish",
+  "tabataTitle": "Tabata",
+  "tabataDescription": "Work and rest intervals",
+  "benchmarks": "Benchmarks",
+  "myWorkouts": "My workouts",
+  "deletePresetConfirm": "Delete the saved workout \"{name}\"?",
+  "@deletePresetConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "capLabel": "{time} cap",
+  "@capLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutName": "Workout name",
+  "duration": "Duration",
+  "durationHelper": "Total time on the clock.",
+  "timeCap": "Time cap",
+  "timeCapHelper": "The clock stops here if you have not finished.",
+  "rounds": "Rounds",
+  "roundsHelper": "Total work intervals.",
+  "tabataRoundsHelper": "Number of work and rest cycles.",
+  "intervalLength": "Interval length",
+  "intervalLengthHelper": "Minutes and seconds per round.",
+  "workInterval": "Work interval",
+  "workIntervalHelper": "Minutes and seconds of effort.",
+  "restInterval": "Rest interval",
+  "restIntervalHelper": "Recovery between rounds.",
+  "countdownSeconds": "Countdown (seconds)",
+  "countdownCaption": "Time to get set before the clock starts.",
+  "invalidTimer": "Set a duration and at least one round.",
+  "startTimer": "Start timer",
+  "startRecording": "Open camera",
+  "saveAsPreset": "Save workout",
+  "presetSaved": "Workout saved",
+  "recordProofTitle": "Record proof video",
+  "recordProofSubtitle": "Film the workout with athlete, event and timer burned into the video.",
+  "noCamera": "No camera available on this device.",
+  "athleteName": "Athlete name",
+  "athleteNameHint": "e.g. Sam Briggs",
+  "eventName": "Event name",
+  "eventNameHint": "e.g. Wodapalooza Qualifier",
+  "getReady": "Get ready",
+  "pause": "Pause",
+  "paused": "Paused",
+  "resume": "Resume",
+  "reset": "Reset",
+  "restart": "Restart",
+  "endWorkout": "End",
+  "finishWorkout": "Finish",
+  "removeRound": "Remove a round",
+  "roundCounter": "{count, plural, =1{1 round} other{{count} rounds}}",
+  "@roundCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaveWorkoutConfirm": "The workout is still running. Leave and discard it?",
+  "work": "Work",
+  "rest": "Rest",
   "round": "Round",
+  "complete": "Complete",
   "elapsed": "Elapsed",
   "elapsedLowercase": "elapsed",
   "remaining": "Remaining",
   "remainingLowercase": "remaining",
   "nextStartLabel": "Next start",
-  "getReady": "Get ready",
-  "complete": "Complete",
-  "timerPhase": "Timer",
-  "rest": "Rest",
-  "work": "Work",
-  "workoutComplete": "Workout complete",
-  "workoutCompleteMessage": "Nice work! Take a breather or start another session.",
-  "restart": "Restart",
-  "pause": "Pause",
-  "resume": "Resume",
-  "reset": "Reset",
-  "nextRest": "Next: Rest {time}",
-  "@nextRest": {
-    "placeholders": {
-      "time": {}
-    }
-  },
-  "nextRound": "Next: Round {round}",
-  "@nextRound": {
-    "placeholders": {
-      "round": {}
-    }
-  },
-  "failedInitializeCamera": "Failed to initialize camera: {error}",
-  "@failedInitializeCamera": {
-    "placeholders": {
-      "error": {}
-    }
-  },
+  "countdown": "Countdown",
+  "startsIn": "Starts in",
+  "status": "Status",
+  "finalTime": "Final time",
+  "athlete": "Athlete",
+  "event": "Event",
+  "workout": "Workout",
+  "start": "Start",
+  "stop": "Stop",
+  "rec": "REC",
+  "saving": "SAVING",
+  "switchCamera": "Switch camera",
+  "failedInitializeCamera": "The camera could not be started.",
+  "tryAgain": "Try again",
+  "errorDetails": "Details",
   "errorStartingRecording": "Error starting video recording: {error}",
   "@errorStartingRecording": {
     "placeholders": {
-      "error": {}
+      "error": {
+        "type": "String"
+      }
     }
   },
-  "videoSaved": "Video with embedded overlay saved to gallery",
-  "failedSaveVideo": "Failed to save video to gallery",
   "errorStoppingRecording": "Error stopping video recording: {error}",
   "@errorStoppingRecording": {
     "placeholders": {
-      "error": {}
+      "error": {
+        "type": "String"
+      }
     }
   },
-  "stopBeforeClearing": "Stop recording before clearing the overlay.",
-  "timerInactive": "Timer inactive",
-  "emomRound": "EMOM • Round {round}",
-  "@emomRound": {
+  "videoSaved": "Video with overlay saved to the gallery",
+  "videoSavedPlain": "Video saved to the gallery",
+  "videoSavedWithoutOverlay": "The overlay could not be added. The original video was saved to the gallery.",
+  "videoKeptLocally": "Could not save to the gallery. The video is kept at {path}",
+  "@videoKeptLocally": {
     "placeholders": {
-      "round": {}
+      "path": {
+        "type": "String"
+      }
     }
   },
-  "amrapRemaining": "AMRAP • {time} remaining",
-  "@amrapRemaining": {
+  "saveResult": "Save result",
+  "editResult": "Edit result",
+  "resultSaved": "Result saved",
+  "cappedQuestion": "Hit the time cap",
+  "capped": "Capped",
+  "finishTime": "Finish time (mm:ss)",
+  "invalidTime": "Enter a time like 07:32",
+  "extraReps": "Extra reps",
+  "roundsAndReps": "{rounds} rounds + {reps} reps",
+  "@roundsAndReps": {
     "placeholders": {
-      "time": {}
+      "rounds": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
     }
   },
-  "forTimeElapsed": "For Time • {time} elapsed",
-  "@forTimeElapsed": {
+  "completedIn": "Completed in {time}",
+  "@completedIn": {
     "placeholders": {
-      "time": {}
+      "time": {
+        "type": "String"
+      }
     }
   },
-  "nextStartIn": "Next start in {time}",
-  "@nextStartIn": {
+  "historyTitle": "History",
+  "historySubtitle": "Tap a workout to edit it. Swipe left to delete.",
+  "noWorkoutsYet": "No workouts logged yet. Finish a timer to save your first result.",
+  "deleteResultConfirm": "Delete this result for \"{name}\"?",
+  "@deleteResultConfirm": {
     "placeholders": {
-      "time": {}
+      "name": {
+        "type": "String"
+      }
     }
   },
-  "cap": "Cap {time}",
-  "@cap": {
+  "bestScore": "Best",
+  "videoRecorded": "Video recorded",
+  "liftProgress": "Lift progress",
+  "addLift": "Add lift",
+  "editLift": "Edit lift",
+  "saveLift": "Save lift",
+  "chooseLift": "Choose a lift",
+  "weightIn": "Weight ({unit})",
+  "@weightIn": {
     "placeholders": {
-      "time": {}
+      "unit": {
+        "type": "String"
+      }
     }
   },
-  "targetRemaining": "Target {target} • {remaining} remaining",
-  "@targetRemaining": {
+  "reps": "Reps",
+  "enterWeight": "Enter a weight",
+  "enterReps": "Enter reps",
+  "deleteLiftConfirm": "Delete this lift entry?",
+  "noLiftsYet": "No lifts recorded yet",
+  "searchLifts": "Search lifts",
+  "clearSearch": "Clear search",
+  "noMatchingLifts": "No matching lifts",
+  "rangeAll": "All",
+  "rangeYear": "1 year",
+  "rangeSixMonths": "6 months",
+  "rangeThreeMonths": "3 months",
+  "currentPr": "Current PR",
+  "weightTimesReps": "{weight} {unit} × {reps}",
+  "@weightTimesReps": {
     "placeholders": {
-      "target": {},
-      "remaining": {}
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
     }
   },
-  "event": "Event",
-  "athlete": "Athlete",
-  "tapDetailsOverlay": "Tap Details to add athlete and workout overlay.",
-  "rec": "REC",
-  "saving": "SAVING",
-  "details": "Details",
-  "recordingDetails": "Recording Details",
-  "athleteName": "Athlete name",
-  "athleteNameHint": "e.g. Sam Briggs",
-  "eventName": "Event name",
-  "eventNameHint": "e.g. Wodapalooza Qualifier",
-  "workoutQualifierTitle": "Workout / qualifier title",
-  "workoutTitleHint": "e.g. Qualifier 1 - Heavy Grace",
-  "countdown": "Countdown",
-  "startsIn": "Starts in",
-  "countdownSeconds": "Countdown (seconds)",
-  "countdownCaption": "Delay the workout timer after recording starts.",
-  "enterCountdownSeconds": "Enter countdown seconds",
-  "countdownNonNegative": "Countdown must be 0 or higher",
-  "timerType": "Timer type",
-  "timerTypeCaption": "Choose a format to overlay alongside the recording.",
-  "selectTimerType": "Select timer type",
-  "secondsExampleHint": "e.g. 60",
-  "roundsExampleHint": "e.g. 12",
-  "minutesExampleHint": "e.g. 20",
-  "noTimerOverlay": "No timer overlay",
-  "saveSettings": "Save settings",
-  "cancel": "Cancel",
-  "noTimerOverlayMessage": "No timer overlay will be shown. You can still start and stop recording normally.",
-  "roundsCaption": "How many intervals the EMOM should run.",
-  "enterIntervalLength": "Enter the interval length",
-  "intervalPositive": "Interval must be a positive number",
-  "enterRounds": "Enter number of rounds",
-  "roundsPositive": "Rounds must be a positive number",
-  "enterDurationMinutes": "Enter a duration in minutes",
-  "durationPositive": "Provide a positive number of minutes",
-  "minutesUnit": "{value} min",
-  "@minutesUnit": {
+  "estimatedOneRepMaxValue": "e1RM {weight} {unit}",
+  "@estimatedOneRepMaxValue": {
     "placeholders": {
-      "value": {}
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
     }
   },
-  "secondsUnit": "{value} sec",
-  "@secondsUnit": {
+  "estimatedOneRepMaxTrend": "Estimated 1RM over time",
+  "needTwoEntries": "Add at least two entries to see a trend",
+  "liftHistory": "History",
+  "repsAtWeight": "{reps} × {weight} {unit}",
+  "@repsAtWeight": {
     "placeholders": {
-      "value": {}
+      "reps": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
     }
   },
-  "summary": "Summary",
-  "timeRound": "Time: {time}\nRound: {round}",
-  "@timeRound": {
+  "newPr": "NEW PR",
+  "strengthTools": "Percentages & plates",
+  "percentagesOf": "Percentages of {weight} {unit}",
+  "@percentagesOf": {
     "placeholders": {
-      "time": {},
-      "round": {}
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
     }
-  }
+  },
+  "repMaxes": "Best weight per rep count",
+  "repMaxLabel": "{reps}RM",
+  "@repMaxLabel": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "plateCalculator": "Plate calculator",
+  "targetWeight": "Target ({unit})",
+  "@targetWeight": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "barWeight": "{weight} {unit} bar",
+  "@barWeight": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "plateCalculatorHint": "Enter a target weight to see the plates for each side.",
+  "targetBelowBar": "The target is lighter than the bar.",
+  "emptyBar": "Empty bar",
+  "platesPerSide": "Per side: {plates}",
+  "@platesPerSide": {
+    "placeholders": {
+      "plates": {
+        "type": "String"
+      }
+    }
+  },
+  "closestLoad": "Closest possible load: {weight} {unit}",
+  "@closestLoad": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "bestWithScore": "Best {score}",
+  "@bestWithScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "notDoneYet": "Not done yet",
+  "repsCount": "{count} reps",
+  "@repsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "totalDuration": "Total {time}",
+  "@totalDuration": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "profile": "Profile",
+  "features": "Features",
+  "showStatsTitle": "Stats tab",
+  "showStatsSubtitle": "Log lifts and track PRs, estimated 1RM, percentages and plates.",
+  "about": "About",
+  "appVersion": "App version",
+  "preferredLanguage": "Language",
+  "systemLanguage": "System",
+  "englishLanguage": "English",
+  "germanLanguage": "German",
+  "weightUnit": "Weight unit",
+  "backup": "Backup",
+  "backupDescription": "Export your lifts and workouts as CSV files, or import a previous export. Imported entries replace entries with the same ID.",
+  "exportCsv": "Export CSV",
+  "importCsv": "Import CSV",
+  "exportFailed": "Export failed: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailed": "Import failed: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importUnrecognized": "This file is not a WODRepLog export.",
+  "importSummary": "Imported {lifts} lifts, {workouts} workouts and {qualifiers} qualifier attempts ({skipped} rows skipped).",
+  "@importSummary": {
+    "placeholders": {
+      "lifts": {
+        "type": "int"
+      },
+      "workouts": {
+        "type": "int"
+      },
+      "qualifiers": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "tabQualifiers": "Qualifiers",
+  "qualifiersTitle": "Qualifiers",
+  "qualifiersSubtitle": "Open and qualifier attempts. Tap one to edit it, swipe left to delete.",
+  "noQualifiersYet": "No qualifier workouts yet. Log your first attempt.",
+  "addQualifier": "Log attempt",
+  "editQualifier": "Edit attempt",
+  "saveQualifier": "Save attempt",
+  "deleteQualifierConfirm": "Delete this attempt at {workout}?",
+  "@deleteQualifierConfirm": {
+    "placeholders": {
+      "workout": {
+        "type": "String"
+      }
+    }
+  },
+  "qualifierEvent": "Event",
+  "qualifierEventHint": "e.g. Open 2026",
+  "enterEvent": "Enter the event",
+  "qualifierWorkout": "Workout",
+  "qualifierWorkoutHint": "e.g. 26.1",
+  "enterWorkout": "Enter the workout",
+  "division": "Division",
+  "divisionRx": "Rx",
+  "divisionScaled": "Scaled",
+  "divisionFoundations": "Foundations",
+  "scoredBy": "Scored by",
+  "scoreTime": "Time",
+  "scoreReps": "Reps",
+  "scoreRoundsReps": "Rounds + reps",
+  "scoreLoad": "Load",
+  "enterTime": "Enter a time like 12:34",
+  "hitTimeCap": "Hit the time cap",
+  "repsAtCap": "Reps at the cap",
+  "enterRounds": "Enter rounds",
+  "tiebreakOptional": "Tiebreak (optional, mm:ss)",
+  "tiebreakValue": "TB {time}",
+  "@tiebreakValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cappedScore": "CAP + {reps}",
+  "@cappedScore": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "submitted": "Submitted",
+  "submittedSubtitle": "This score went to the leaderboard.",
+  "showQualifiersTitle": "Qualifiers tab",
+  "recordAttempt": "Record attempt",
+  "attemptSaved": "Attempt saved",
+  "timerFormat": "Timer",
+  "showQualifiersSubtitle": "Log Open and qualifier attempts with division and leaderboard status."
 }

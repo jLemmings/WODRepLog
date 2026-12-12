@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+/// A logged lift. Weights are always stored in kilograms.
 class LiftEntry {
   const LiftEntry({
     required this.id,
@@ -7,25 +8,46 @@ class LiftEntry {
     required this.weight,
     required this.reps,
     required this.performedAt,
+    this.notes = '',
   });
 
   final String id;
   final String liftName;
+
+  /// Kilograms.
   final double weight;
   final int reps;
   final DateTime performedAt;
+  final String notes;
 
-  double get estimatedOneRepMax => weight * (1 + reps / 30);
+  /// Epley estimate; a single rep is the 1RM itself.
+  double get estimatedOneRepMax =>
+      reps <= 1 ? weight : weight * (1 + reps / 30);
 
-  Map<String, Object?> toJson() {
-    return {
-      'id': id,
-      'liftName': liftName,
-      'weight': weight,
-      'reps': reps,
-      'performedAt': performedAt.toIso8601String(),
-    };
+  LiftEntry copyWith({
+    String? liftName,
+    double? weight,
+    int? reps,
+    DateTime? performedAt,
+    String? notes,
+  }) {
+    return LiftEntry(
+      id: id,
+      liftName: liftName ?? this.liftName,
+      weight: weight ?? this.weight,
+      reps: reps ?? this.reps,
+      performedAt: performedAt ?? this.performedAt,
+      notes: notes ?? this.notes,
+    );
   }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'liftName': liftName,
+    'weight': weight,
+    'reps': reps,
+    'performedAt': performedAt.toIso8601String(),
+  };
 
   factory LiftEntry.fromJson(Map<String, Object?> json) {
     return LiftEntry(
@@ -36,6 +58,29 @@ class LiftEntry {
       performedAt:
           DateTime.tryParse((json['performedAt'] as String?) ?? '') ??
           DateTime.now(),
+    );
+  }
+
+  Map<String, Object?> toRow() => {
+    'id': id,
+    'lift_name': liftName,
+    'weight_kg': weight,
+    'reps': reps,
+    'performed_at': performedAt.toIso8601String(),
+    'notes': notes,
+  };
+
+  static LiftEntry? fromRow(Map<String, Object?> row) {
+    final performedAt = DateTime.tryParse('${row['performed_at']}');
+    final name = (row['lift_name'] as String?)?.trim() ?? '';
+    if (performedAt == null || name.isEmpty) return null;
+    return LiftEntry(
+      id: '${row['id']}',
+      liftName: name,
+      weight: (row['weight_kg'] as num?)?.toDouble() ?? 0,
+      reps: (row['reps'] as num?)?.toInt() ?? 1,
+      performedAt: performedAt,
+      notes: (row['notes'] as String?) ?? '',
     );
   }
 }
@@ -52,10 +97,11 @@ class LiftStats {
     return names.toSet().toList()..sort();
   }
 
-  List<LiftEntry> entriesFor(String liftName) {
-    final normalized = liftName.trim().toLowerCase();
+  List<LiftEntry> entriesFor(String liftName, {DateTime? since}) {
+    final normalized = _normalize(liftName);
     return entries
-        .where((entry) => entry.liftName.trim().toLowerCase() == normalized)
+        .where((entry) => _normalize(entry.liftName) == normalized)
+        .where((entry) => since == null || !entry.performedAt.isBefore(since))
         .toList()
       ..sort((a, b) => a.performedAt.compareTo(b.performedAt));
   }
@@ -73,8 +119,7 @@ class LiftStats {
     final previousBest = entries
         .where(
           (candidate) =>
-              candidate.liftName.trim().toLowerCase() ==
-                  entry.liftName.trim().toLowerCase() &&
+              _normalize(candidate.liftName) == _normalize(entry.liftName) &&
               candidate.performedAt.isBefore(entry.performedAt),
         )
         .fold<double>(0, (best, candidate) {
@@ -82,4 +127,6 @@ class LiftStats {
         });
     return entry.estimatedOneRepMax > previousBest;
   }
+
+  static String _normalize(String name) => name.trim().toLowerCase();
 }

@@ -31,16 +31,16 @@ subprojects { project ->
     plugins.withId("com.android.application") {
         project.android {
             // AGP 8+: "compileSdk" also works; keep this for compatibility
-            compileSdkVersion 36
+            compileSdkVersion 37
         }
     }
 
     // Library modules
     plugins.withId("com.android.library") {
         project.android {
-            compileSdkVersion 36
+            compileSdkVersion 37
             if (project.android.hasProperty("compileSdk")) {
-                project.android.compileSdk = 36
+                project.android.compileSdk = 37
             }
 
             // Set namespace from manifest if missing (best-effort)
@@ -72,12 +72,18 @@ subprojects { project ->
     project.afterEvaluate {
         def androidExt = project.extensions.findByName("android")
         if (androidExt != null) {
-            androidExt.compileSdkVersion 36
+            androidExt.compileSdkVersion 37
             if (androidExt.hasProperty("compileSdk")) {
-                androidExt.compileSdk = 36
+                androidExt.compileSdk = 37
             }
         }
     }
+}
+
+// Evaluate the app first so the Flutter Gradle plugin can register the
+// `flutter` extension that plugin modules read (e.g. flutter.compileSdkVersion).
+subprojects {
+    project.evaluationDependsOn(":app")
 }
 
 tasks.register("clean", Delete) {

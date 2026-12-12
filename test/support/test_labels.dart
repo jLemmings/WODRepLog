@@ -1,0 +1,25 @@
+import 'package:wodreplog/domain/overlay_lines.dart';
+
+const testLabels = OverlayLabels(
+  countdown: 'Countdown',
+  startsIn: 'Starts in',
+  remaining: 'Remaining',
+  round: 'Round',
+  emom: 'EMOM',
+  amrap: 'AMRAP',
+  forTime: 'For Time',
+  tabata: 'Tabata',
+  nextStart: 'Next start',
+  elapsed: 'Elapsed',
+  work: 'Work',
+  rest: 'Rest',
+  status: 'Status',
+  paused: 'Paused',
+  complete: 'Complete',
+  finalTime: 'Final time',
+  remainingSuffix: 'remaining',
+  elapsedSuffix: 'elapsed',
+  athlete: 'Athlete',
+  event: 'Event',
+  workout: 'Workout',
+);

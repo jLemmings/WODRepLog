@@ -32,7 +32,7 @@ jobs:
       # When that PR is merged, it tags the commit and creates the GitHub release.
       - name: Run release-please
         id: release
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
         with:
           # Optional PAT so the release PR triggers other workflows; falls back to GITHUB_TOKEN.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
@@ -79,6 +79,9 @@ jobs:
 
       - name: Analyze project
         run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
 
       - name: flutter doctor --verbose
         run: flutter doctor --verbose

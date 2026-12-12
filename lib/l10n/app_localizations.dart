@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -104,59 +101,23 @@ abstract class AppLocalizations {
   /// **'WODRepLog'**
   String get appTitle;
 
-  /// No description provided for @appDescription.
+  /// No description provided for @tabWorkout.
   ///
   /// In en, this message translates to:
-  /// **'Proof-ready recording and timers'**
-  String get appDescription;
+  /// **'Workout'**
+  String get tabWorkout;
 
-  /// No description provided for @homeQuestion.
+  /// No description provided for @tabHistory.
   ///
   /// In en, this message translates to:
-  /// **'What are you doing today?'**
-  String get homeQuestion;
+  /// **'History'**
+  String get tabHistory;
 
-  /// No description provided for @homeSubtitle.
+  /// No description provided for @tabStats.
   ///
   /// In en, this message translates to:
-  /// **'Start a qualification recording or build a standalone workout timer.'**
-  String get homeSubtitle;
-
-  /// No description provided for @recordProofTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Record Proof'**
-  String get recordProofTitle;
-
-  /// No description provided for @recordProofSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Film qualification workouts with embedded athlete, event, workout, and timer overlays.'**
-  String get recordProofSubtitle;
-
-  /// No description provided for @cameraEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera'**
-  String get cameraEyebrow;
-
-  /// No description provided for @workoutTimerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Workout Timer'**
-  String get workoutTimerTitle;
-
-  /// No description provided for @workoutTimerSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Run AMRAP, EMOM, For Time, or Tabata timers with clear workout-specific color cues.'**
-  String get workoutTimerSubtitle;
-
-  /// No description provided for @timerEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer'**
-  String get timerEyebrow;
+  /// **'Stats'**
+  String get tabStats;
 
   /// No description provided for @settings.
   ///
@@ -164,59 +125,59 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @preferredLanguage.
+  /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
-  /// **'Preferred language'**
-  String get preferredLanguage;
+  /// **'Cancel'**
+  String get cancel;
 
-  /// No description provided for @selectLanguage.
+  /// No description provided for @save.
   ///
   /// In en, this message translates to:
-  /// **'Select language'**
-  String get selectLanguage;
+  /// **'Save'**
+  String get save;
 
-  /// No description provided for @englishLanguage.
+  /// No description provided for @delete.
   ///
   /// In en, this message translates to:
-  /// **'English'**
-  String get englishLanguage;
+  /// **'Delete'**
+  String get delete;
 
-  /// No description provided for @germanLanguage.
+  /// No description provided for @done.
   ///
   /// In en, this message translates to:
-  /// **'German'**
-  String get germanLanguage;
+  /// **'Done'**
+  String get done;
 
-  /// No description provided for @athleteGreeting.
+  /// No description provided for @leave.
   ///
   /// In en, this message translates to:
-  /// **'Athlete: {name}'**
-  String athleteGreeting(Object name);
+  /// **'Leave'**
+  String get leave;
 
-  /// No description provided for @versionLabel.
+  /// No description provided for @notes.
   ///
   /// In en, this message translates to:
-  /// **'Version {version}'**
-  String versionLabel(Object version);
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How did it feel? Scaling, weights used…'**
+  String get notesHint;
 
   /// No description provided for @chooseFormatTitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose format'**
+  /// **'What\'s the workout today?'**
   String get chooseFormatTitle;
 
   /// No description provided for @chooseFormatSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Each timer keeps the controls simple and uses its own color while running.'**
+  /// **'Pick a format. Adjust it on the next screen.'**
   String get chooseFormatSubtitle;
-
-  /// No description provided for @configure.
-  ///
-  /// In en, this message translates to:
-  /// **'Configure'**
-  String get configure;
 
   /// No description provided for @amrapTitle.
   ///
@@ -227,32 +188,8 @@ abstract class AppLocalizations {
   /// No description provided for @amrapDescription.
   ///
   /// In en, this message translates to:
-  /// **'As many reps as possible within the clock you set.'**
+  /// **'As many rounds as possible'**
   String get amrapDescription;
-
-  /// No description provided for @amrapCardDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'As many rounds or reps as possible.'**
-  String get amrapCardDescription;
-
-  /// No description provided for @forTimeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'For Time'**
-  String get forTimeTitle;
-
-  /// No description provided for @forTimeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Race the clock and capture your best effort.'**
-  String get forTimeDescription;
-
-  /// No description provided for @forTimeCardDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Race a target time or time cap.'**
-  String get forTimeCardDescription;
 
   /// No description provided for @emomTitle.
   ///
@@ -263,14 +200,20 @@ abstract class AppLocalizations {
   /// No description provided for @emomDescription.
   ///
   /// In en, this message translates to:
-  /// **'Every minute on the minute with automated prompts.'**
+  /// **'Every minute on the minute'**
   String get emomDescription;
 
-  /// No description provided for @emomCardDescription.
+  /// No description provided for @forTimeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Repeat work every minute or interval.'**
-  String get emomCardDescription;
+  /// **'For Time'**
+  String get forTimeTitle;
+
+  /// No description provided for @forTimeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Race the clock, tap finish'**
+  String get forTimeDescription;
 
   /// No description provided for @tabataTitle.
   ///
@@ -281,14 +224,38 @@ abstract class AppLocalizations {
   /// No description provided for @tabataDescription.
   ///
   /// In en, this message translates to:
-  /// **'Alternate intense work and purposeful rest.'**
+  /// **'Work and rest intervals'**
   String get tabataDescription;
 
-  /// No description provided for @tabataCardDescription.
+  /// No description provided for @benchmarks.
   ///
   /// In en, this message translates to:
-  /// **'Alternate work and rest rounds.'**
-  String get tabataCardDescription;
+  /// **'Benchmarks'**
+  String get benchmarks;
+
+  /// No description provided for @myWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'My workouts'**
+  String get myWorkouts;
+
+  /// No description provided for @deletePresetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the saved workout \"{name}\"?'**
+  String deletePresetConfirm(String name);
+
+  /// No description provided for @capLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} cap'**
+  String capLabel(String time);
+
+  /// No description provided for @workoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout name'**
+  String get workoutName;
 
   /// No description provided for @duration.
   ///
@@ -296,23 +263,11 @@ abstract class AppLocalizations {
   /// **'Duration'**
   String get duration;
 
-  /// No description provided for @durationMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration (minutes)'**
-  String get durationMinutes;
-
   /// No description provided for @durationHelper.
   ///
   /// In en, this message translates to:
-  /// **'Tap to adjust minutes and seconds.'**
+  /// **'Total time on the clock.'**
   String get durationHelper;
-
-  /// No description provided for @durationMinutesHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer counts down from the duration you set.'**
-  String get durationMinutesHelper;
 
   /// No description provided for @timeCap.
   ///
@@ -320,23 +275,11 @@ abstract class AppLocalizations {
   /// **'Time cap'**
   String get timeCap;
 
-  /// No description provided for @timeCapMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Time cap (minutes)'**
-  String get timeCapMinutes;
-
   /// No description provided for @timeCapHelper.
   ///
   /// In en, this message translates to:
-  /// **'Tap to pick minutes and seconds for your cap.'**
+  /// **'The clock stops here if you have not finished.'**
   String get timeCapHelper;
-
-  /// No description provided for @timeCapMinutesHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer counts up, showing the time cap and remaining time.'**
-  String get timeCapMinutesHelper;
 
   /// No description provided for @rounds.
   ///
@@ -347,13 +290,13 @@ abstract class AppLocalizations {
   /// No description provided for @roundsHelper.
   ///
   /// In en, this message translates to:
-  /// **'Total work intervals you want to complete.'**
+  /// **'Total work intervals.'**
   String get roundsHelper;
 
   /// No description provided for @tabataRoundsHelper.
   ///
   /// In en, this message translates to:
-  /// **'Number of cycles you want to complete.'**
+  /// **'Number of work and rest cycles.'**
   String get tabataRoundsHelper;
 
   /// No description provided for @intervalLength.
@@ -362,23 +305,11 @@ abstract class AppLocalizations {
   /// **'Interval length'**
   String get intervalLength;
 
-  /// No description provided for @intervalLengthSeconds.
-  ///
-  /// In en, this message translates to:
-  /// **'Interval length (seconds)'**
-  String get intervalLengthSeconds;
-
   /// No description provided for @intervalLengthHelper.
   ///
   /// In en, this message translates to:
-  /// **'Minutes and seconds for each round.'**
+  /// **'Minutes and seconds per round.'**
   String get intervalLengthHelper;
-
-  /// No description provided for @intervalLengthSecondsHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Length of each work period before the next start.'**
-  String get intervalLengthSecondsHelper;
 
   /// No description provided for @workInterval.
   ///
@@ -389,7 +320,7 @@ abstract class AppLocalizations {
   /// No description provided for @workIntervalHelper.
   ///
   /// In en, this message translates to:
-  /// **'Minutes and seconds for effort.'**
+  /// **'Minutes and seconds of effort.'**
   String get workIntervalHelper;
 
   /// No description provided for @restInterval.
@@ -401,38 +332,182 @@ abstract class AppLocalizations {
   /// No description provided for @restIntervalHelper.
   ///
   /// In en, this message translates to:
-  /// **'Dial in recovery between rounds.'**
+  /// **'Recovery between rounds.'**
   String get restIntervalHelper;
+
+  /// No description provided for @countdownSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown (seconds)'**
+  String get countdownSeconds;
+
+  /// No description provided for @countdownCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to get set before the clock starts.'**
+  String get countdownCaption;
+
+  /// No description provided for @invalidTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a duration and at least one round.'**
+  String get invalidTimer;
 
   /// No description provided for @startTimer.
   ///
   /// In en, this message translates to:
-  /// **'Start Timer'**
+  /// **'Start timer'**
   String get startTimer;
 
-  /// No description provided for @done.
+  /// No description provided for @startRecording.
   ///
   /// In en, this message translates to:
-  /// **'Done'**
-  String get done;
+  /// **'Open camera'**
+  String get startRecording;
 
-  /// No description provided for @timerTitle.
+  /// No description provided for @saveAsPreset.
   ///
   /// In en, this message translates to:
-  /// **'Timer'**
-  String get timerTitle;
+  /// **'Save workout'**
+  String get saveAsPreset;
 
-  /// No description provided for @workout.
+  /// No description provided for @presetSaved.
   ///
   /// In en, this message translates to:
-  /// **'Workout'**
-  String get workout;
+  /// **'Workout saved'**
+  String get presetSaved;
+
+  /// No description provided for @recordProofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record proof video'**
+  String get recordProofTitle;
+
+  /// No description provided for @recordProofSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Film the workout with athlete, event and timer burned into the video.'**
+  String get recordProofSubtitle;
+
+  /// No description provided for @noCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera available on this device.'**
+  String get noCamera;
+
+  /// No description provided for @athleteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Athlete name'**
+  String get athleteName;
+
+  /// No description provided for @athleteNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Sam Briggs'**
+  String get athleteNameHint;
+
+  /// No description provided for @eventName.
+  ///
+  /// In en, this message translates to:
+  /// **'Event name'**
+  String get eventName;
+
+  /// No description provided for @eventNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Wodapalooza Qualifier'**
+  String get eventNameHint;
+
+  /// No description provided for @getReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready'**
+  String get getReady;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @restart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
+
+  /// No description provided for @endWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get endWorkout;
+
+  /// No description provided for @finishWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finishWorkout;
+
+  /// No description provided for @removeRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a round'**
+  String get removeRound;
+
+  /// No description provided for @roundCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 round} other{{count} rounds}}'**
+  String roundCounter(int count);
+
+  /// No description provided for @leaveWorkoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The workout is still running. Leave and discard it?'**
+  String get leaveWorkoutConfirm;
+
+  /// No description provided for @work.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get work;
+
+  /// No description provided for @rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get rest;
 
   /// No description provided for @round.
   ///
   /// In en, this message translates to:
   /// **'Round'**
   String get round;
+
+  /// No description provided for @complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get complete;
 
   /// No description provided for @elapsed.
   ///
@@ -464,167 +539,29 @@ abstract class AppLocalizations {
   /// **'Next start'**
   String get nextStartLabel;
 
-  /// No description provided for @getReady.
+  /// No description provided for @countdown.
   ///
   /// In en, this message translates to:
-  /// **'Get ready'**
-  String get getReady;
+  /// **'Countdown'**
+  String get countdown;
 
-  /// No description provided for @complete.
+  /// No description provided for @startsIn.
   ///
   /// In en, this message translates to:
-  /// **'Complete'**
-  String get complete;
+  /// **'Starts in'**
+  String get startsIn;
 
-  /// No description provided for @timerPhase.
+  /// No description provided for @status.
   ///
   /// In en, this message translates to:
-  /// **'Timer'**
-  String get timerPhase;
+  /// **'Status'**
+  String get status;
 
-  /// No description provided for @rest.
+  /// No description provided for @finalTime.
   ///
   /// In en, this message translates to:
-  /// **'Rest'**
-  String get rest;
-
-  /// No description provided for @work.
-  ///
-  /// In en, this message translates to:
-  /// **'Work'**
-  String get work;
-
-  /// No description provided for @workoutComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Workout complete'**
-  String get workoutComplete;
-
-  /// No description provided for @workoutCompleteMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Nice work! Take a breather or start another session.'**
-  String get workoutCompleteMessage;
-
-  /// No description provided for @restart.
-  ///
-  /// In en, this message translates to:
-  /// **'Restart'**
-  String get restart;
-
-  /// No description provided for @pause.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause'**
-  String get pause;
-
-  /// No description provided for @resume.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume'**
-  String get resume;
-
-  /// No description provided for @reset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get reset;
-
-  /// No description provided for @nextRest.
-  ///
-  /// In en, this message translates to:
-  /// **'Next: Rest {time}'**
-  String nextRest(Object time);
-
-  /// No description provided for @nextRound.
-  ///
-  /// In en, this message translates to:
-  /// **'Next: Round {round}'**
-  String nextRound(Object round);
-
-  /// No description provided for @failedInitializeCamera.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to initialize camera: {error}'**
-  String failedInitializeCamera(Object error);
-
-  /// No description provided for @errorStartingRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Error starting video recording: {error}'**
-  String errorStartingRecording(Object error);
-
-  /// No description provided for @videoSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Video with embedded overlay saved to gallery'**
-  String get videoSaved;
-
-  /// No description provided for @failedSaveVideo.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to save video to gallery'**
-  String get failedSaveVideo;
-
-  /// No description provided for @errorStoppingRecording.
-  ///
-  /// In en, this message translates to:
-  /// **'Error stopping video recording: {error}'**
-  String errorStoppingRecording(Object error);
-
-  /// No description provided for @stopBeforeClearing.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop recording before clearing the overlay.'**
-  String get stopBeforeClearing;
-
-  /// No description provided for @timerInactive.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer inactive'**
-  String get timerInactive;
-
-  /// No description provided for @emomRound.
-  ///
-  /// In en, this message translates to:
-  /// **'EMOM • Round {round}'**
-  String emomRound(Object round);
-
-  /// No description provided for @amrapRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'AMRAP • {time} remaining'**
-  String amrapRemaining(Object time);
-
-  /// No description provided for @forTimeElapsed.
-  ///
-  /// In en, this message translates to:
-  /// **'For Time • {time} elapsed'**
-  String forTimeElapsed(Object time);
-
-  /// No description provided for @nextStartIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Next start in {time}'**
-  String nextStartIn(Object time);
-
-  /// No description provided for @cap.
-  ///
-  /// In en, this message translates to:
-  /// **'Cap {time}'**
-  String cap(Object time);
-
-  /// No description provided for @targetRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'Target {target} • {remaining} remaining'**
-  String targetRemaining(Object target, Object remaining);
-
-  /// No description provided for @event.
-  ///
-  /// In en, this message translates to:
-  /// **'Event'**
-  String get event;
+  /// **'Final time'**
+  String get finalTime;
 
   /// No description provided for @athlete.
   ///
@@ -632,11 +569,29 @@ abstract class AppLocalizations {
   /// **'Athlete'**
   String get athlete;
 
-  /// No description provided for @tapDetailsOverlay.
+  /// No description provided for @event.
   ///
   /// In en, this message translates to:
-  /// **'Tap Details to add athlete and workout overlay.'**
-  String get tapDetailsOverlay;
+  /// **'Event'**
+  String get event;
+
+  /// No description provided for @workout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get workout;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
 
   /// No description provided for @rec.
   ///
@@ -650,215 +605,749 @@ abstract class AppLocalizations {
   /// **'SAVING'**
   String get saving;
 
-  /// No description provided for @details.
+  /// No description provided for @switchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get switchCamera;
+
+  /// No description provided for @failedInitializeCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be started.'**
+  String get failedInitializeCamera;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @errorDetails.
   ///
   /// In en, this message translates to:
   /// **'Details'**
-  String get details;
+  String get errorDetails;
 
-  /// No description provided for @recordingDetails.
+  /// No description provided for @errorStartingRecording.
   ///
   /// In en, this message translates to:
-  /// **'Recording Details'**
-  String get recordingDetails;
+  /// **'Error starting video recording: {error}'**
+  String errorStartingRecording(String error);
 
-  /// No description provided for @athleteName.
+  /// No description provided for @errorStoppingRecording.
   ///
   /// In en, this message translates to:
-  /// **'Athlete name'**
-  String get athleteName;
+  /// **'Error stopping video recording: {error}'**
+  String errorStoppingRecording(String error);
 
-  /// No description provided for @athleteNameHint.
+  /// No description provided for @videoSaved.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Sam Briggs'**
-  String get athleteNameHint;
+  /// **'Video with overlay saved to the gallery'**
+  String get videoSaved;
 
-  /// No description provided for @eventName.
+  /// No description provided for @videoSavedPlain.
   ///
   /// In en, this message translates to:
-  /// **'Event name'**
-  String get eventName;
+  /// **'Video saved to the gallery'**
+  String get videoSavedPlain;
 
-  /// No description provided for @eventNameHint.
+  /// No description provided for @videoSavedWithoutOverlay.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Wodapalooza Qualifier'**
-  String get eventNameHint;
+  /// **'The overlay could not be added. The original video was saved to the gallery.'**
+  String get videoSavedWithoutOverlay;
 
-  /// No description provided for @workoutQualifierTitle.
+  /// No description provided for @videoKeptLocally.
   ///
   /// In en, this message translates to:
-  /// **'Workout / qualifier title'**
-  String get workoutQualifierTitle;
+  /// **'Could not save to the gallery. The video is kept at {path}'**
+  String videoKeptLocally(String path);
 
-  /// No description provided for @workoutTitleHint.
+  /// No description provided for @saveResult.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Qualifier 1 - Heavy Grace'**
-  String get workoutTitleHint;
+  /// **'Save result'**
+  String get saveResult;
 
-  /// No description provided for @countdown.
+  /// No description provided for @editResult.
   ///
   /// In en, this message translates to:
-  /// **'Countdown'**
-  String get countdown;
+  /// **'Edit result'**
+  String get editResult;
 
-  /// No description provided for @startsIn.
+  /// No description provided for @resultSaved.
   ///
   /// In en, this message translates to:
-  /// **'Starts in'**
-  String get startsIn;
+  /// **'Result saved'**
+  String get resultSaved;
 
-  /// No description provided for @countdownSeconds.
+  /// No description provided for @cappedQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Countdown (seconds)'**
-  String get countdownSeconds;
+  /// **'Hit the time cap'**
+  String get cappedQuestion;
 
-  /// No description provided for @countdownCaption.
+  /// No description provided for @capped.
   ///
   /// In en, this message translates to:
-  /// **'Delay the workout timer after recording starts.'**
-  String get countdownCaption;
+  /// **'Capped'**
+  String get capped;
 
-  /// No description provided for @enterCountdownSeconds.
+  /// No description provided for @finishTime.
   ///
   /// In en, this message translates to:
-  /// **'Enter countdown seconds'**
-  String get enterCountdownSeconds;
+  /// **'Finish time (mm:ss)'**
+  String get finishTime;
 
-  /// No description provided for @countdownNonNegative.
+  /// No description provided for @invalidTime.
   ///
   /// In en, this message translates to:
-  /// **'Countdown must be 0 or higher'**
-  String get countdownNonNegative;
+  /// **'Enter a time like 07:32'**
+  String get invalidTime;
 
-  /// No description provided for @timerType.
+  /// No description provided for @extraReps.
   ///
   /// In en, this message translates to:
-  /// **'Timer type'**
-  String get timerType;
+  /// **'Extra reps'**
+  String get extraReps;
 
-  /// No description provided for @timerTypeCaption.
+  /// No description provided for @roundsAndReps.
   ///
   /// In en, this message translates to:
-  /// **'Choose a format to overlay alongside the recording.'**
-  String get timerTypeCaption;
+  /// **'{rounds} rounds + {reps} reps'**
+  String roundsAndReps(int rounds, int reps);
 
-  /// No description provided for @selectTimerType.
+  /// No description provided for @completedIn.
   ///
   /// In en, this message translates to:
-  /// **'Select timer type'**
-  String get selectTimerType;
+  /// **'Completed in {time}'**
+  String completedIn(String time);
 
-  /// No description provided for @secondsExampleHint.
+  /// No description provided for @historyTitle.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 60'**
-  String get secondsExampleHint;
+  /// **'History'**
+  String get historyTitle;
 
-  /// No description provided for @roundsExampleHint.
+  /// No description provided for @historySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 12'**
-  String get roundsExampleHint;
+  /// **'Tap a workout to edit it. Swipe left to delete.'**
+  String get historySubtitle;
 
-  /// No description provided for @minutesExampleHint.
+  /// No description provided for @noWorkoutsYet.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 20'**
-  String get minutesExampleHint;
+  /// **'No workouts logged yet. Finish a timer to save your first result.'**
+  String get noWorkoutsYet;
 
-  /// No description provided for @noTimerOverlay.
+  /// No description provided for @deleteResultConfirm.
   ///
   /// In en, this message translates to:
-  /// **'No timer overlay'**
-  String get noTimerOverlay;
+  /// **'Delete this result for \"{name}\"?'**
+  String deleteResultConfirm(String name);
 
-  /// No description provided for @saveSettings.
+  /// No description provided for @bestScore.
   ///
   /// In en, this message translates to:
-  /// **'Save settings'**
-  String get saveSettings;
+  /// **'Best'**
+  String get bestScore;
 
-  /// No description provided for @cancel.
+  /// No description provided for @videoRecorded.
   ///
   /// In en, this message translates to:
-  /// **'Cancel'**
-  String get cancel;
+  /// **'Video recorded'**
+  String get videoRecorded;
 
-  /// No description provided for @noTimerOverlayMessage.
+  /// No description provided for @liftProgress.
   ///
   /// In en, this message translates to:
-  /// **'No timer overlay will be shown. You can still start and stop recording normally.'**
-  String get noTimerOverlayMessage;
+  /// **'Lift progress'**
+  String get liftProgress;
 
-  /// No description provided for @roundsCaption.
+  /// No description provided for @addLift.
   ///
   /// In en, this message translates to:
-  /// **'How many intervals the EMOM should run.'**
-  String get roundsCaption;
+  /// **'Add lift'**
+  String get addLift;
 
-  /// No description provided for @enterIntervalLength.
+  /// No description provided for @editLift.
   ///
   /// In en, this message translates to:
-  /// **'Enter the interval length'**
-  String get enterIntervalLength;
+  /// **'Edit lift'**
+  String get editLift;
 
-  /// No description provided for @intervalPositive.
+  /// No description provided for @saveLift.
   ///
   /// In en, this message translates to:
-  /// **'Interval must be a positive number'**
-  String get intervalPositive;
+  /// **'Save lift'**
+  String get saveLift;
+
+  /// No description provided for @chooseLift.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a lift'**
+  String get chooseLift;
+
+  /// No description provided for @weightIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight ({unit})'**
+  String weightIn(String unit);
+
+  /// No description provided for @reps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get reps;
+
+  /// No description provided for @enterWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight'**
+  String get enterWeight;
+
+  /// No description provided for @enterReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter reps'**
+  String get enterReps;
+
+  /// No description provided for @deleteLiftConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this lift entry?'**
+  String get deleteLiftConfirm;
+
+  /// No description provided for @noLiftsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No lifts recorded yet'**
+  String get noLiftsYet;
+
+  /// No description provided for @searchLifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search lifts'**
+  String get searchLifts;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @noMatchingLifts.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching lifts'**
+  String get noMatchingLifts;
+
+  /// No description provided for @rangeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get rangeAll;
+
+  /// No description provided for @rangeYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get rangeYear;
+
+  /// No description provided for @rangeSixMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get rangeSixMonths;
+
+  /// No description provided for @rangeThreeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get rangeThreeMonths;
+
+  /// No description provided for @currentPr.
+  ///
+  /// In en, this message translates to:
+  /// **'Current PR'**
+  String get currentPr;
+
+  /// No description provided for @weightTimesReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} {unit} × {reps}'**
+  String weightTimesReps(String weight, String unit, int reps);
+
+  /// No description provided for @estimatedOneRepMaxValue.
+  ///
+  /// In en, this message translates to:
+  /// **'e1RM {weight} {unit}'**
+  String estimatedOneRepMaxValue(String weight, String unit);
+
+  /// No description provided for @estimatedOneRepMaxTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated 1RM over time'**
+  String get estimatedOneRepMaxTrend;
+
+  /// No description provided for @needTwoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least two entries to see a trend'**
+  String get needTwoEntries;
+
+  /// No description provided for @liftHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get liftHistory;
+
+  /// No description provided for @repsAtWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'{reps} × {weight} {unit}'**
+  String repsAtWeight(int reps, String weight, String unit);
+
+  /// No description provided for @newPr.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW PR'**
+  String get newPr;
+
+  /// No description provided for @strengthTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentages & plates'**
+  String get strengthTools;
+
+  /// No description provided for @percentagesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentages of {weight} {unit}'**
+  String percentagesOf(String weight, String unit);
+
+  /// No description provided for @repMaxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Best weight per rep count'**
+  String get repMaxes;
+
+  /// No description provided for @repMaxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{reps}RM'**
+  String repMaxLabel(int reps);
+
+  /// No description provided for @plateCalculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate calculator'**
+  String get plateCalculator;
+
+  /// No description provided for @targetWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Target ({unit})'**
+  String targetWeight(String unit);
+
+  /// No description provided for @barWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} {unit} bar'**
+  String barWeight(String weight, String unit);
+
+  /// No description provided for @plateCalculatorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a target weight to see the plates for each side.'**
+  String get plateCalculatorHint;
+
+  /// No description provided for @targetBelowBar.
+  ///
+  /// In en, this message translates to:
+  /// **'The target is lighter than the bar.'**
+  String get targetBelowBar;
+
+  /// No description provided for @emptyBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty bar'**
+  String get emptyBar;
+
+  /// No description provided for @platesPerSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Per side: {plates}'**
+  String platesPerSide(String plates);
+
+  /// No description provided for @closestLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Closest possible load: {weight} {unit}'**
+  String closestLoad(String weight, String unit);
+
+  /// No description provided for @bestWithScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {score}'**
+  String bestWithScore(String score);
+
+  /// No description provided for @notDoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done yet'**
+  String get notDoneYet;
+
+  /// No description provided for @repsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reps'**
+  String repsCount(int count);
+
+  /// No description provided for @totalDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {time}'**
+  String totalDuration(String time);
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @features.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get features;
+
+  /// No description provided for @showStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats tab'**
+  String get showStatsTitle;
+
+  /// No description provided for @showStatsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log lifts and track PRs, estimated 1RM, percentages and plates.'**
+  String get showStatsSubtitle;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get appVersion;
+
+  /// No description provided for @preferredLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get preferredLanguage;
+
+  /// No description provided for @systemLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get systemLanguage;
+
+  /// No description provided for @englishLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get englishLanguage;
+
+  /// No description provided for @germanLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get germanLanguage;
+
+  /// No description provided for @weightUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight unit'**
+  String get weightUnit;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @backupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Export your lifts and workouts as CSV files, or import a previous export. Imported entries replace entries with the same ID.'**
+  String get backupDescription;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCsv;
+
+  /// No description provided for @importCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV'**
+  String get importCsv;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String importFailed(String error);
+
+  /// No description provided for @importUnrecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a WODRepLog export.'**
+  String get importUnrecognized;
+
+  /// No description provided for @importSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {lifts} lifts, {workouts} workouts and {qualifiers} qualifier attempts ({skipped} rows skipped).'**
+  String importSummary(int lifts, int workouts, int qualifiers, int skipped);
+
+  /// No description provided for @tabQualifiers.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualifiers'**
+  String get tabQualifiers;
+
+  /// No description provided for @qualifiersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualifiers'**
+  String get qualifiersTitle;
+
+  /// No description provided for @qualifiersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open and qualifier attempts. Tap one to edit it, swipe left to delete.'**
+  String get qualifiersSubtitle;
+
+  /// No description provided for @noQualifiersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No qualifier workouts yet. Log your first attempt.'**
+  String get noQualifiersYet;
+
+  /// No description provided for @addQualifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Log attempt'**
+  String get addQualifier;
+
+  /// No description provided for @editQualifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit attempt'**
+  String get editQualifier;
+
+  /// No description provided for @saveQualifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Save attempt'**
+  String get saveQualifier;
+
+  /// No description provided for @deleteQualifierConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this attempt at {workout}?'**
+  String deleteQualifierConfirm(String workout);
+
+  /// No description provided for @qualifierEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get qualifierEvent;
+
+  /// No description provided for @qualifierEventHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Open 2026'**
+  String get qualifierEventHint;
+
+  /// No description provided for @enterEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the event'**
+  String get enterEvent;
+
+  /// No description provided for @qualifierWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get qualifierWorkout;
+
+  /// No description provided for @qualifierWorkoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 26.1'**
+  String get qualifierWorkoutHint;
+
+  /// No description provided for @enterWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the workout'**
+  String get enterWorkout;
+
+  /// No description provided for @division.
+  ///
+  /// In en, this message translates to:
+  /// **'Division'**
+  String get division;
+
+  /// No description provided for @divisionRx.
+  ///
+  /// In en, this message translates to:
+  /// **'Rx'**
+  String get divisionRx;
+
+  /// No description provided for @divisionScaled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scaled'**
+  String get divisionScaled;
+
+  /// No description provided for @divisionFoundations.
+  ///
+  /// In en, this message translates to:
+  /// **'Foundations'**
+  String get divisionFoundations;
+
+  /// No description provided for @scoredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Scored by'**
+  String get scoredBy;
+
+  /// No description provided for @scoreTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get scoreTime;
+
+  /// No description provided for @scoreReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get scoreReps;
+
+  /// No description provided for @scoreRoundsReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds + reps'**
+  String get scoreRoundsReps;
+
+  /// No description provided for @scoreLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get scoreLoad;
+
+  /// No description provided for @enterTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a time like 12:34'**
+  String get enterTime;
+
+  /// No description provided for @hitTimeCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the time cap'**
+  String get hitTimeCap;
+
+  /// No description provided for @repsAtCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps at the cap'**
+  String get repsAtCap;
 
   /// No description provided for @enterRounds.
   ///
   /// In en, this message translates to:
-  /// **'Enter number of rounds'**
+  /// **'Enter rounds'**
   String get enterRounds;
 
-  /// No description provided for @roundsPositive.
+  /// No description provided for @tiebreakOptional.
   ///
   /// In en, this message translates to:
-  /// **'Rounds must be a positive number'**
-  String get roundsPositive;
+  /// **'Tiebreak (optional, mm:ss)'**
+  String get tiebreakOptional;
 
-  /// No description provided for @enterDurationMinutes.
+  /// No description provided for @tiebreakValue.
   ///
   /// In en, this message translates to:
-  /// **'Enter a duration in minutes'**
-  String get enterDurationMinutes;
+  /// **'TB {time}'**
+  String tiebreakValue(String time);
 
-  /// No description provided for @durationPositive.
+  /// No description provided for @cappedScore.
   ///
   /// In en, this message translates to:
-  /// **'Provide a positive number of minutes'**
-  String get durationPositive;
+  /// **'CAP + {reps}'**
+  String cappedScore(int reps);
 
-  /// No description provided for @minutesUnit.
+  /// No description provided for @submitted.
   ///
   /// In en, this message translates to:
-  /// **'{value} min'**
-  String minutesUnit(Object value);
+  /// **'Submitted'**
+  String get submitted;
 
-  /// No description provided for @secondsUnit.
+  /// No description provided for @submittedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{value} sec'**
-  String secondsUnit(Object value);
+  /// **'This score went to the leaderboard.'**
+  String get submittedSubtitle;
 
-  /// No description provided for @summary.
+  /// No description provided for @showQualifiersTitle.
   ///
   /// In en, this message translates to:
-  /// **'Summary'**
-  String get summary;
+  /// **'Qualifiers tab'**
+  String get showQualifiersTitle;
 
-  /// No description provided for @timeRound.
+  /// No description provided for @recordAttempt.
   ///
   /// In en, this message translates to:
-  /// **'Time: {time}\nRound: {round}'**
-  String timeRound(Object time, Object round);
+  /// **'Record attempt'**
+  String get recordAttempt;
+
+  /// No description provided for @attemptSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt saved'**
+  String get attemptSaved;
+
+  /// No description provided for @timerFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get timerFormat;
+
+  /// No description provided for @showQualifiersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Open and qualifier attempts with division and leaderboard status.'**
+  String get showQualifiersSubtitle;
 }
 
 class _AppLocalizationsDelegate
