@@ -1,18 +1,8 @@
 // android/build.gradle (project-level)
 
-// Make groovy-xml available to the buildscript
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath localGroovy()
-        classpath "org.codehaus.groovy:groovy-xml:3.0.25"
-    }
-}
-
-import groovy.util.XmlParser
+// Gradle bundles Groovy (incl. groovy-xml), so no extra buildscript
+// dependency is needed for the manifest parsing below.
+import groovy.xml.XmlParser
 
 allprojects {
     repositories {
