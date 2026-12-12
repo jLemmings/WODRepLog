@@ -21,6 +21,15 @@ class _HistoryTabState extends State<HistoryTab> {
   /// Null shows every format.
   WorkoutTimerType? _filter;
 
+  /// Results swiped away whose delete is still running. A dismissed row must
+  /// leave the list at once, before the database answers.
+  final _dismissed = <String>{};
+
+  Future<void> _delete(String id) async {
+    setState(() => _dismissed.add(id));
+    await AppScope.of(context).workouts.deleteResult(id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -35,7 +44,9 @@ class _HistoryTabState extends State<HistoryTab> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final all = snapshot.data!;
+          final all = snapshot.data!
+              .where((result) => !_dismissed.contains(result.id))
+              .toList();
           final shown = _filter == null
               ? all
               : all.where((result) => result.type == _filter).toList();
@@ -58,6 +69,7 @@ class _HistoryTabState extends State<HistoryTab> {
                 result: result,
                 best: isBestResult(result, all),
                 locale: locale,
+                onDelete: () => _delete(result.id),
               ),
             );
           }
@@ -138,11 +150,13 @@ class _ResultRow extends StatelessWidget {
     required this.result,
     required this.best,
     required this.locale,
+    required this.onDelete,
   });
 
   final WorkoutResult result;
   final bool best;
   final String locale;
+  final Future<void> Function() onDelete;
 
   Future<void> _edit(BuildContext context) async {
     final workouts = AppScope.of(context).workouts;
@@ -158,7 +172,6 @@ class _ResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final workouts = AppScope.of(context).workouts;
     final details = [
       '${timerTypeTitle(l10n, result.type)} '
           '${describeConfiguration(l10n, result.configuration)}',
@@ -169,7 +182,7 @@ class _ResultRow extends StatelessWidget {
       key: ValueKey(result.id),
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) => _confirmDelete(context),
-      onDismissed: (_) => workouts.deleteResult(result.id),
+      onDismissed: (_) => onDelete(),
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
@@ -179,9 +192,7 @@ class _ResultRow extends StatelessWidget {
       child: LogRow(
         onTap: () => _edit(context),
         onLongPress: () async {
-          if (await _confirmDelete(context)) {
-            await workouts.deleteResult(result.id);
-          }
+          if (await _confirmDelete(context)) await onDelete();
         },
         child: Row(
           children: [

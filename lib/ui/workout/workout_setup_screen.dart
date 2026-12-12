@@ -214,7 +214,8 @@ class _WorkoutSetupScreenState extends State<WorkoutSetupScreen> {
       ),
     );
     if (!mounted) return;
-    _nameController.text = name.trim();
+    // The title shows the name, so rebuild with it.
+    setState(() => _nameController.text = name.trim());
     showMessage(context, l10n.presetSaved);
   }
 

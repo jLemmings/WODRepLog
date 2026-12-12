@@ -71,6 +71,7 @@ class _QualifierEntrySheetState extends State<_QualifierEntrySheet> {
   late final TextEditingController _rounds;
   late final TextEditingController _reps;
   late final TextEditingController _load;
+  late final String _initialLoadText;
   late final TextEditingController _tiebreak;
   late final TextEditingController _notes;
   late QualifierDivision _division;
@@ -100,11 +101,10 @@ class _QualifierEntrySheetState extends State<_QualifierEntrySheet> {
     );
     _rounds = TextEditingController(text: text(base?.rounds));
     _reps = TextEditingController(text: text(base?.reps));
-    _load = TextEditingController(
-      text: base?.loadKg == null
-          ? ''
-          : formatWeight(widget.unit.fromKg(base!.loadKg!)),
-    );
+    _initialLoadText = base?.loadKg == null
+        ? ''
+        : formatWeight(widget.unit.fromKg(base!.loadKg!));
+    _load = TextEditingController(text: _initialLoadText);
     _tiebreak = TextEditingController(
       text: base?.tiebreakSeconds == null
           ? ''
@@ -174,7 +174,7 @@ class _QualifierEntrySheetState extends State<_QualifierEntrySheet> {
         QualifierScoreType.load => null,
       },
       loadKg: type == QualifierScoreType.load && load != null
-          ? widget.unit.toKg(load)
+          ? _loadKg(load)
           : null,
       tiebreakSeconds: parseDuration(_tiebreak.text),
       submitted: _submitted,
@@ -182,6 +182,14 @@ class _QualifierEntrySheetState extends State<_QualifierEntrySheet> {
       notes: _notes.text.trim(),
     );
     Navigator.of(context).pop(QualifierSaved(entry));
+  }
+
+  /// The field shows a rounded value (e.g. 220.46 lb). Unless it was edited,
+  /// keep the stored kilograms so an edit elsewhere never shifts the score.
+  double _loadKg(double shown) {
+    final stored = (widget.existing ?? widget.initial)?.loadKg;
+    if (stored != null && _load.text.trim() == _initialLoadText) return stored;
+    return widget.unit.toKg(shown);
   }
 
   String? _required(String? value, String message) =>

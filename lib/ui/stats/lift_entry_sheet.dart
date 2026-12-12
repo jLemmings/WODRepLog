@@ -58,6 +58,7 @@ class _LiftEntrySheet extends StatefulWidget {
 class _LiftEntrySheetState extends State<_LiftEntrySheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _weight;
+  late final String _initialWeightText;
   late final TextEditingController _reps;
   late final TextEditingController _notes;
   late final List<String> _liftNames;
@@ -75,11 +76,10 @@ class _LiftEntrySheetState extends State<_LiftEntrySheet> {
       ...presetLiftNames,
     ];
     _liftName = initialLift.isEmpty ? null : initialLift;
-    _weight = TextEditingController(
-      text: existing == null
-          ? ''
-          : formatWeight(widget.unit.fromKg(existing.weight)),
-    );
+    _initialWeightText = existing == null
+        ? ''
+        : formatWeight(widget.unit.fromKg(existing.weight));
+    _weight = TextEditingController(text: _initialWeightText);
     _reps = TextEditingController(text: existing?.reps.toString() ?? '');
     _notes = TextEditingController(text: existing?.notes ?? '');
     _date = existing?.performedAt ?? DateTime.now();
@@ -114,11 +114,14 @@ class _LiftEntrySheetState extends State<_LiftEntrySheet> {
 
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final weight = widget.unit.toKg(
-      double.parse(_weight.text.replaceAll(',', '.')),
-    );
+    final existing = widget.existing;
+    // The field shows a rounded value (e.g. 220.46 lb). Unless it was edited,
+    // keep the stored kilograms so editing reps or notes never shifts it.
+    final weight = existing != null && _weight.text == _initialWeightText
+        ? existing.weight
+        : widget.unit.toKg(double.parse(_weight.text.replaceAll(',', '.')));
     final entry = LiftEntry(
-      id: widget.existing?.id ?? newId(),
+      id: existing?.id ?? newId(),
       liftName: _liftName!.trim(),
       weight: weight,
       reps: int.parse(_reps.text),

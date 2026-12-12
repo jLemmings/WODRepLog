@@ -161,21 +161,26 @@ class _TableRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              left,
-              style: TextStyle(
-                color: highlight ? color : Chalk.muted,
-                fontWeight: FontWeight.w800,
-              ),
+          Text(
+            left,
+            style: TextStyle(
+              color: highlight ? color : Chalk.muted,
+              fontWeight: FontWeight.w800,
             ),
           ),
-          Text(
-            right,
-            style: TextStyle(
-              color: highlight ? color : Chalk.ink,
-              fontWeight: FontWeight.w900,
+          const SizedBox(width: 12),
+          // Weight and date can be long (pounds, German dates): wrap rather
+          // than overflow on narrow phones.
+          Expanded(
+            child: Text(
+              right,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: highlight ? color : Chalk.ink,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ),
         ],

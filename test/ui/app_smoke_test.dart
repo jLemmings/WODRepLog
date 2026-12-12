@@ -1,72 +1,16 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:wodreplog/app.dart';
-import 'package:wodreplog/app_scope.dart';
-import 'package:wodreplog/data/repositories.dart';
-import 'package:wodreplog/data/settings_controller.dart';
 import 'package:wodreplog/domain/lift_stats.dart';
-import 'package:wodreplog/services/data_transfer_service.dart';
-import 'package:wodreplog/services/recording_processor.dart';
 
-import '../support/test_database.dart';
+import '../support/test_app.dart';
 
 void main() {
-  late Database db;
-
-  setUp(() async => db = await openTestDatabase());
-  tearDown(() => db.close());
-
-  Future<void> pumpApp(WidgetTester tester, AppDependencies deps) async {
-    // A tall phone so the whole workout list is built.
-    tester.view.physicalSize = const Size(1200, 4000);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(WodRepLogApp(dependencies: deps));
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> openTab(WidgetTester tester, String label) async {
-    await tester.tap(find.text(label));
-    // Let the database query finish outside the fake clock.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
-    await tester.pumpAndSettle();
-  }
-
-  Future<AppDependencies> dependencies({
-    Map<String, Object> prefs = const {},
-  }) async {
-    SharedPreferences.setMockInitialValues(prefs);
-    final preferences = await SharedPreferences.getInstance();
-    final lifts = LiftRepository(db);
-    final workouts = WorkoutRepository(db);
-    final qualifiers = QualifierRepository(db);
-    return AppDependencies(
-      settings: SettingsController(preferences),
-      lifts: lifts,
-      workouts: workouts,
-      qualifiers: qualifiers,
-      cameras: const [],
-      recordingProcessor: RecordingProcessor(
-        recordingsDirectory: () async => Directory.systemTemp,
-      ),
-      dataTransfer: DataTransferService(
-        lifts: lifts,
-        workouts: workouts,
-        qualifiers: qualifiers,
-        exportDirectory: () async => Directory.systemTemp,
-      ),
-    );
-  }
+  Future<void> openTab(WidgetTester tester, String label) =>
+      tapAndSettle(tester, find.text(label));
 
   testWidgets('shows formats and switches tabs', (tester) async {
-    final deps = await tester.runAsync(dependencies);
-    await pumpApp(tester, deps!);
+    final deps = await createTestApp(tester);
+    await pumpTestApp(tester, deps);
 
     expect(find.text('AMRAP'), findsOneWidget);
     expect(find.text('TABATA'), findsOneWidget);
@@ -80,20 +24,17 @@ void main() {
   });
 
   testWidgets('uses the saved language', (tester) async {
-    final deps = await tester.runAsync(
-      () => dependencies(prefs: {'languageCode': 'de'}),
-    );
-    await pumpApp(tester, deps!);
+    final deps = await createTestApp(tester, prefs: {'languageCode': 'de'});
+    await pumpTestApp(tester, deps);
     expect(find.text('WAS STEHT HEUTE AN?'), findsOneWidget);
     expect(find.text('Verlauf'), findsOneWidget);
   });
 
   testWidgets('shows logged lifts in the stats tab', (tester) async {
-    final deps = await tester.runAsync(() async {
-      final deps = await dependencies(
-        prefs: {'weightUnit': 'lb', 'showStats': true},
-      );
-      await deps.lifts.save(
+    final deps = await createTestApp(
+      tester,
+      prefs: {'weightUnit': 'lb', 'showStats': true},
+      seed: (app) => app.lifts.save(
         LiftEntry(
           id: '1',
           liftName: 'Back Squat',
@@ -101,10 +42,9 @@ void main() {
           reps: 1,
           performedAt: DateTime(2026, 1, 2),
         ),
-      );
-      return deps;
-    });
-    await pumpApp(tester, deps!);
+      ),
+    );
+    await pumpTestApp(tester, deps);
     await openTab(tester, 'Stats');
 
     expect(find.text('Back Squat'), findsWidgets);
@@ -113,8 +53,8 @@ void main() {
   });
 
   testWidgets('opens the setup screen and starts a timer', (tester) async {
-    final deps = await tester.runAsync(dependencies);
-    await pumpApp(tester, deps!);
+    final deps = await createTestApp(tester);
+    await pumpTestApp(tester, deps);
 
     await tester.tap(find.text('AMRAP'));
     await tester.pumpAndSettle();
@@ -130,8 +70,8 @@ void main() {
   testWidgets('settings enable the stats tab and show the version', (
     tester,
   ) async {
-    final deps = await tester.runAsync(dependencies);
-    await pumpApp(tester, deps!);
+    final deps = await createTestApp(tester);
+    await pumpTestApp(tester, deps);
 
     await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
@@ -148,8 +88,8 @@ void main() {
   });
 
   testWidgets('logs a qualifier attempt and can hide the tab', (tester) async {
-    final deps = await tester.runAsync(dependencies);
-    await pumpApp(tester, deps!);
+    final deps = await createTestApp(tester);
+    await pumpTestApp(tester, deps);
 
     await openTab(tester, 'Qualifiers');
     expect(find.textContaining('No qualifier workouts yet'), findsOneWidget);
@@ -188,8 +128,8 @@ void main() {
   testWidgets('records a qualifier attempt from the qualifiers tab', (
     tester,
   ) async {
-    final deps = await tester.runAsync(dependencies);
-    await pumpApp(tester, deps!);
+    final deps = await createTestApp(tester);
+    await pumpTestApp(tester, deps);
     await openTab(tester, 'Qualifiers');
 
     await tester.tap(find.text('Record attempt'));

@@ -13,8 +13,22 @@ import 'qualifier_labels.dart';
 import 'qualifier_session.dart';
 
 /// Open and qualifier attempts, grouped by event, then by workout.
-class QualifiersTab extends StatelessWidget {
+class QualifiersTab extends StatefulWidget {
   const QualifiersTab({super.key});
+
+  @override
+  State<QualifiersTab> createState() => _QualifiersTabState();
+}
+
+class _QualifiersTabState extends State<QualifiersTab> {
+  /// Attempts swiped away whose delete is still running. A dismissed row
+  /// must leave the list at once, before the database answers.
+  final _dismissed = <String>{};
+
+  Future<void> _delete(String id) async {
+    setState(() => _dismissed.add(id));
+    await AppScope.of(context).qualifiers.delete(id);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,8 +42,11 @@ class QualifiersTab extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           return _QualifierList(
-            entries: snapshot.data!,
+            entries: snapshot.data!
+                .where((entry) => !_dismissed.contains(entry.id))
+                .toList(),
             unit: deps.settings.weightUnit,
+            onDelete: _delete,
           );
         },
       ),
@@ -71,11 +88,16 @@ Future<void> editQualifier(
 }
 
 class _QualifierList extends StatelessWidget {
-  const _QualifierList({required this.entries, required this.unit});
+  const _QualifierList({
+    required this.entries,
+    required this.unit,
+    required this.onDelete,
+  });
 
   /// Newest first.
   final List<QualifierEntry> entries;
   final WeightUnit unit;
+  final Future<void> Function(String id) onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +185,7 @@ class _QualifierList extends StatelessWidget {
                 best: best,
                 unit: unit,
                 allEntries: entries,
+                onDelete: onDelete,
               ),
           ],
         ],
@@ -192,6 +215,7 @@ class _WorkoutGroup extends StatelessWidget {
     required this.best,
     required this.unit,
     required this.allEntries,
+    required this.onDelete,
   });
 
   /// Newest first.
@@ -199,6 +223,7 @@ class _WorkoutGroup extends StatelessWidget {
   final Set<String> best;
   final WeightUnit unit;
   final List<QualifierEntry> allEntries;
+  final Future<void> Function(String id) onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -242,6 +267,7 @@ class _WorkoutGroup extends StatelessWidget {
             isBest: best.contains(attempt.id),
             unit: unit,
             allEntries: allEntries,
+            onDelete: () => onDelete(attempt.id),
           ),
       ],
     );
@@ -254,12 +280,14 @@ class _AttemptRow extends StatelessWidget {
     required this.isBest,
     required this.unit,
     required this.allEntries,
+    required this.onDelete,
   });
 
   final QualifierEntry entry;
   final bool isBest;
   final WeightUnit unit;
   final List<QualifierEntry> allEntries;
+  final Future<void> Function() onDelete;
 
   Future<bool> _confirmDelete(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -269,7 +297,6 @@ class _AttemptRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final qualifiers = AppScope.of(context).qualifiers;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final details = [
       divisionLabel(l10n, entry.division),
@@ -285,7 +312,7 @@ class _AttemptRow extends StatelessWidget {
       key: ValueKey(entry.id),
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) => _confirmDelete(context),
-      onDismissed: (_) => qualifiers.delete(entry.id),
+      onDismissed: (_) => onDelete(),
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
@@ -296,7 +323,7 @@ class _AttemptRow extends StatelessWidget {
         onTap: () =>
             editQualifier(context, entries: allEntries, existing: entry),
         onLongPress: () async {
-          if (await _confirmDelete(context)) await qualifiers.delete(entry.id);
+          if (await _confirmDelete(context)) await onDelete();
         },
         child: Row(
           children: [
