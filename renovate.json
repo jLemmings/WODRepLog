@@ -1,22 +1,35 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", ":semanticCommits"],
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 3am on monday"]
   },
   "packageRules": [
     {
+      "description": "App dependencies ship to users, so release them as fixes.",
       "matchManagers": ["pub"],
       "groupName": "Flutter pub dependencies",
       "labels": ["dependencies", "flutter"],
-      "rangeStrategy": "pin"
+      "rangeStrategy": "pin",
+      "semanticCommitType": "fix"
     },
     {
       "matchManagers": ["gradle", "gradle-wrapper"],
       "groupName": "Android build dependencies",
       "labels": ["dependencies", "android"],
-      "rangeStrategy": "replace"
+      "rangeStrategy": "replace",
+      "semanticCommitType": "build"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "semanticCommitType": "ci"
+    },
+    {
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "semanticCommitType": "chore"
     },
     {
       "description": "Ignore Flutter's internal Gradle plugin that is resolved from the local SDK.",
