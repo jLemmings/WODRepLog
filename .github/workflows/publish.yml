@@ -13,12 +13,43 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    if: ${{ github.actor != 'github-actions[bot]' && github.ref == 'refs/heads/master' }}
+  release-please:
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+
+    steps:
+      # Opens/updates the release PR from Conventional Commits on master.
+      # When that PR is merged, it tags the commit and creates the GitHub release.
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          # Optional PAT so the release PR triggers other workflows; falls back to GITHUB_TOKEN.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    # always() lets the manual dispatch run even though release-please is skipped.
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/master' && (
+        needs.release-please.outputs.release_created == 'true' ||
+        (github.event_name == 'workflow_dispatch' && inputs.publish_existing_release)
+      ) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       JAVA_VERSION: 21
 
@@ -26,6 +57,7 @@ jobs:
       - name: Checkout the code
         uses: actions/checkout@v7
         with:
+          ref: ${{ needs.release-please.outputs.tag_name || github.sha }}
           fetch-depth: 0
 
       - uses: actions/setup-java@v6
@@ -55,90 +87,25 @@ jobs:
         id: version
         run: ./scripts/manage_version.sh current
 
-      - name: Check release eligibility
-        id: release_gate
+      - name: Verify release tag exists
         env:
-          GH_TOKEN: ${{ github.token }}
-          BEFORE_SHA: ${{ github.event.before }}
-          EVENT_NAME: ${{ github.event_name }}
-          PUBLISH_EXISTING_RELEASE: ${{ github.event.inputs.publish_existing_release || 'false' }}
-          CURRENT_VERSION: ${{ steps.version.outputs.new_version }}
-          CURRENT_BASE_VERSION: ${{ steps.version.outputs.base_version }}
+          RELEASE_TAG: v${{ steps.version.outputs.base_version }}
         run: |
-          set -euo pipefail
-
-          previous_version=""
-          previous_base_version=""
-          if [ -n "$BEFORE_SHA" ] && \
-             [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && \
-             git cat-file -e "$BEFORE_SHA:pubspec.yaml" 2>/dev/null; then
-            previous_version="$(git show "$BEFORE_SHA:pubspec.yaml" | grep -E '^version:' | awk '{print $2}' | tr -d '\r')"
-            previous_base_version="${previous_version%%+*}"
-          fi
-
-          version_changed=false
-          if [ -z "$previous_base_version" ] || [ "$previous_base_version" != "$CURRENT_BASE_VERSION" ]; then
-            version_changed=true
-          fi
-
-          release_tag="v${CURRENT_BASE_VERSION}"
-          release_exists=false
-          if gh release view "$release_tag" >/dev/null 2>&1; then
-            release_exists=true
-          fi
-
-          tag_exists=false
-          if git rev-parse -q --verify "refs/tags/$release_tag" >/dev/null; then
-            tag_exists=true
-          fi
-
-          should_create=false
-          should_publish=false
-          if [ "$version_changed" = true ] && \
-             [ "$release_exists" = false ] && \
-             [ "$tag_exists" = false ]; then
-            should_create=true
-            should_publish=true
-          elif [ "$EVENT_NAME" = "workflow_dispatch" ] && \
-               [ "$PUBLISH_EXISTING_RELEASE" = "true" ] && \
-               { [ "$release_exists" = true ] || [ "$tag_exists" = true ]; }; then
-            if [ "$release_exists" = false ]; then
-              should_create=true
-            fi
-            should_publish=true
-          fi
-
-          {
-            echo "previous_version=$previous_version"
-            echo "previous_base_version=$previous_base_version"
-            echo "current_version=$CURRENT_VERSION"
-            echo "current_base_version=$CURRENT_BASE_VERSION"
-            echo "tag=$release_tag"
-            echo "version_changed=$version_changed"
-            echo "release_exists=$release_exists"
-            echo "tag_exists=$tag_exists"
-            echo "should_create=$should_create"
-            echo "should_publish=$should_publish"
-          } >> "$GITHUB_OUTPUT"
-
-          if [ "$should_publish" != true ]; then
-            echo "Skipping release publish for $CURRENT_VERSION."
-            echo "base_version_changed=$version_changed previous_base_version=$previous_base_version current_base_version=$CURRENT_BASE_VERSION release_exists=$release_exists tag_exists=$tag_exists"
+          if ! git rev-parse -q --verify "refs/tags/$RELEASE_TAG" >/dev/null; then
+            echo "::error::Tag $RELEASE_TAG does not exist. Merge the release-please PR to create it."
+            exit 1
           fi
 
       - name: Export version info
-        if: steps.release_gate.outputs.should_publish == 'true'
         run: |
           echo "VERSION_NAME=${{ steps.version.outputs.new_version }}" >> "$GITHUB_ENV"
           echo "VERSION_CODE=${{ steps.version.outputs.version_code }}" >> "$GITHUB_ENV"
           echo "RELEASE_VERSION=${{ steps.version.outputs.base_version }}" >> "$GITHUB_ENV"
 
       - name: Build release app bundle
-        if: steps.release_gate.outputs.should_publish == 'true'
         run: flutter build appbundle --release
 
       - name: Sign App Bundle
-        if: steps.release_gate.outputs.should_publish == 'true'
         uses: r0adkll/sign-android-release@v1
         id: sign_app
         with:
@@ -149,7 +116,6 @@ jobs:
           keyPassword: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
 
       - name: Upload to Play Store (Internal Testing)
-        if: steps.release_gate.outputs.should_publish == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
@@ -158,15 +124,3 @@ jobs:
           releaseName: ${{ env.VERSION_NAME }}
           mappingFile: build/app/outputs/mapping/release/mapping.txt
           track: alpha
-
-      - name: Create GitHub release
-        if: steps.release_gate.outputs.should_create == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.release_gate.outputs.tag }}
-          VERSION_NAME: ${{ steps.version.outputs.base_version }}
-        run: |
-          gh release create "$RELEASE_TAG" \
-            --target "$GITHUB_SHA" \
-            --title "$VERSION_NAME" \
-            --generate-notes

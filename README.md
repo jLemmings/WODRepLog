@@ -128,8 +128,29 @@ bundletool install-apks --apks=build/app/outputs/apk/release/wodreplog.apks --de
 
 ## Continuous Delivery
 
-GitHub Actions does not change `pubspec.yaml` automatically. Update the visible `major.minor.patch` version when preparing a new release.
+Releases are managed by [release-please](https://github.com/googleapis/release-please). Do not edit the `version` in `pubspec.yaml` by hand.
 
-Pushing to `master` runs the **Release and Publish** workflow. If the checked-in version changed and no matching `v<major.minor.patch>` GitHub release or tag exists, the workflow builds and signs the app bundle, uploads it to the configured Google Play track, and creates the GitHub Release.
+1. Every push to `master` runs the **Release and Publish** workflow. release-please reads the [Conventional Commits](https://www.conventionalcommits.org/) since the last release and opens or updates a release PR titled `chore(master): release x.y.z`. That PR bumps `pubspec.yaml`, `.release-please-manifest.json`, and `CHANGELOG.md`.
+2. Merging the release PR tags the commit as `v<major.minor.patch>` and creates the GitHub Release. The same workflow run then builds and signs the app bundle and uploads it to the configured Google Play track.
 
-If a tag or release already exists but the Play upload did not run, manually run **Release and Publish** from `master` with `publish_existing_release` enabled.
+If the release exists but the Play upload failed, manually run **Release and Publish** from `master` with `publish_existing_release` enabled. It publishes the version currently in `pubspec.yaml`, and its `v<version>` tag must already exist.
+
+Configuration lives in `release-please-config.json` and `.release-please-manifest.json`. By default, the workflow uses `GITHUB_TOKEN`, so the release PR does not trigger other workflows. To run CI on it, add a `RELEASE_PLEASE_TOKEN` repository secret (a fine-grained PAT with contents and pull-request write access).
+
+## Commit Guidelines
+
+All commits on `master`, including commits from bots, must follow [Conventional Commits](https://www.conventionalcommits.org/). release-please uses them to choose the next version and write the changelog.
+
+| Type | Effect on release |
+| --- | --- |
+| `feat:` | minor bump (`0.1.5` → `0.2.0`) |
+| `fix:`, `perf:` | patch bump (`0.1.5` → `0.1.6`) |
+| `feat!:` / `BREAKING CHANGE:` footer | minor bump while < 1.0, major bump afterwards |
+| `build:`, `ci:`, `chore:`, `docs:`, `refactor:`, `style:`, `test:` | no release on their own |
+
+Automated commits follow the same rules:
+
+- **Renovate** uses semantic commits with the `deps` scope: `fix(deps):` for Flutter pub dependencies (shipped in the app), `build(deps):` for Android/Gradle, `ci(deps):` for GitHub Actions, and `chore(deps):` for lock file maintenance.
+- **release-please** opens `chore(master): release x.y.z` PRs.
+
+When you squash-merge a PR, the PR title becomes the commit message, so the title must follow the same format.
