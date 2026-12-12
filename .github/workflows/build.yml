@@ -99,23 +99,47 @@ jobs:
           echo "VERSION_CODE=${{ steps.version.outputs.version_code }}" >> "$GITHUB_ENV"
 
       - name: Build release APKs
-        id: apk
         run: |
           flutter build apk
           flutter build apk --split-per-abi
           mkdir -p dist
           SHORT_SHA="${GITHUB_SHA::7}"
-          for f in build/app/outputs/flutter-apk/app-*release.apk; do
-            name="$(basename "$f" .apk)"
-            cp "$f" "dist/wodreplog-dev-${name#app-}-${SHORT_SHA}.apk"
+          for abi in universal arm64-v8a armeabi-v7a x86_64; do
+            if [ "$abi" = universal ]; then src=app-release.apk; else src="app-$abi-release.apk"; fi
+            cp "build/app/outputs/flutter-apk/$src" "dist/wodreplog-dev-$abi-$SHORT_SHA.apk"
           done
           ls -l dist
-          echo "artifact=wodreplog-dev-$(printf %s "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-')-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
-      - name: Upload APKs
+      # archive: false uploads each APK as-is (no zip); the artifact is named
+      # after the file and only one file is allowed per upload.
+      - name: Upload APK universal (any device)
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.apk.outputs.artifact }}
-          path: dist/*.apk
+          path: dist/wodreplog-dev-universal-*.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload APK arm64-v8a (most phones)
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/wodreplog-dev-arm64-v8a-*.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload APK armeabi-v7a (older phones)
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/wodreplog-dev-armeabi-v7a-*.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload APK x86_64 (emulators)
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/wodreplog-dev-x86_64-*.apk
+          archive: false
           if-no-files-found: error
           retention-days: 30
