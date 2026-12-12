@@ -1,111 +1,56 @@
-import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'home_screen.dart';
-import 'l10n/app_localizations.dart';
-import 'services/app_services.dart';
-import 'theme.dart';
+import 'dart:io';
 
-void main() async {
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+
+import 'app.dart';
+import 'app_scope.dart';
+import 'data/app_database.dart';
+import 'data/repositories.dart';
+import 'data/settings_controller.dart';
+import 'services/data_transfer_service.dart';
+import 'services/platform_services.dart';
+import 'services/recording_processor.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = await SharedPreferences.getInstance();
-  final cameraService = const CameraService();
-  final cameras = await cameraService.availableDeviceCameras();
-  final homePreferences = HomePreferencesStore(preferences);
+  final database = await openAppDatabase(
+    factory: databaseFactory,
+    path: p.join(await getDatabasesPath(), 'wodreplog.db'),
+  );
+  final lifts = LiftRepository(database);
+  final workouts = WorkoutRepository(database);
+  final qualifiers = QualifierRepository(database);
+  await importLegacyLiftEntries(preferences: preferences, lifts: lifts);
+
+  final cameras = await const CameraService().availableDeviceCameras();
+
+  Future<Directory> appDirectory(String name) async =>
+      Directory(p.join((await getApplicationDocumentsDirectory()).path, name));
 
   runApp(
-    MyApp(
-      camera: cameras.firstOrNull,
-      initialAthleteName: homePreferences.athleteName,
-      initialLanguageCode: homePreferences.languageCode,
-      homePreferences: homePreferences,
-      recorderSettingsStore: RecorderSettingsStore(preferences),
-      liftStatsStore: LiftStatsStore(preferences),
+    WodRepLogApp(
+      dependencies: AppDependencies(
+        settings: SettingsController(preferences),
+        lifts: lifts,
+        workouts: workouts,
+        qualifiers: qualifiers,
+        cameras: cameras,
+        recordingProcessor: RecordingProcessor(
+          recordingsDirectory: () => appDirectory('recordings'),
+        ),
+        dataTransfer: DataTransferService(
+          lifts: lifts,
+          workouts: workouts,
+          qualifiers: qualifiers,
+          exportDirectory: () async =>
+              Directory(p.join((await getTemporaryDirectory()).path, 'export')),
+        ),
+      ),
     ),
   );
-}
-
-class MyApp extends StatefulWidget {
-  const MyApp({
-    super.key,
-    required this.camera,
-    required this.initialAthleteName,
-    required this.initialLanguageCode,
-    required this.homePreferences,
-    required this.recorderSettingsStore,
-    required this.liftStatsStore,
-    this.beepService = const NativeBeepService(),
-    this.appInfoService = const AppInfoService(),
-    this.videoOverlayService = const VideoOverlayService(),
-    this.galleryService = const GalleryService(),
-  });
-
-  final CameraDescription? camera;
-  final String initialAthleteName;
-  final String? initialLanguageCode;
-  final HomePreferencesStore homePreferences;
-  final RecorderSettingsStore recorderSettingsStore;
-  final LiftStatsStore liftStatsStore;
-  final NativeBeepService beepService;
-  final AppInfoService appInfoService;
-  final VideoOverlayService videoOverlayService;
-  final GalleryService galleryService;
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  late String _athleteName;
-  String? _languageCode;
-
-  @override
-  void initState() {
-    super.initState();
-    _athleteName = widget.initialAthleteName;
-    _languageCode = widget.initialLanguageCode;
-  }
-
-  Future<void> _updateHomeSettings(HomeSettings settings) async {
-    await widget.homePreferences.save(
-      athleteName: settings.athleteName,
-      languageCode: settings.languageCode,
-    );
-
-    setState(() {
-      _athleteName = settings.athleteName;
-      _languageCode = settings.languageCode;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      locale: _languageCode == null ? null : Locale(_languageCode!),
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
-      home: HomeScreen(
-        camera: widget.camera,
-        athleteName: _athleteName,
-        languageCode: _languageCode,
-        onSettingsChanged: _updateHomeSettings,
-        recorderSettingsStore: widget.recorderSettingsStore,
-        liftStatsStore: widget.liftStatsStore,
-        beepService: widget.beepService,
-        appInfoService: widget.appInfoService,
-        videoOverlayService: widget.videoOverlayService,
-        galleryService: widget.galleryService,
-      ),
-    );
-  }
 }

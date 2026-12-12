@@ -80,6 +80,9 @@ jobs:
       - name: Analyze project
         run: flutter analyze
 
+      - name: Run tests
+        run: flutter test
+
       - name: flutter doctor --verbose
         run: flutter doctor --verbose
 

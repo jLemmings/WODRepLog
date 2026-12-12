@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12,183 +13,223 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'WODRepLog';
 
   @override
-  String get appDescription => 'Proof-ready recording and timers';
+  String get tabWorkout => 'Workout';
 
   @override
-  String get homeQuestion => 'What are you doing today?';
+  String get tabHistory => 'History';
 
   @override
-  String get homeSubtitle =>
-      'Start a qualification recording or build a standalone workout timer.';
-
-  @override
-  String get recordProofTitle => 'Record Proof';
-
-  @override
-  String get recordProofSubtitle =>
-      'Film qualification workouts with embedded athlete, event, workout, and timer overlays.';
-
-  @override
-  String get cameraEyebrow => 'Camera';
-
-  @override
-  String get workoutTimerTitle => 'Workout Timer';
-
-  @override
-  String get workoutTimerSubtitle =>
-      'Run AMRAP, EMOM, For Time, or Tabata timers with clear workout-specific color cues.';
-
-  @override
-  String get timerEyebrow => 'Timer';
+  String get tabStats => 'Stats';
 
   @override
   String get settings => 'Settings';
 
   @override
-  String get preferredLanguage => 'Preferred language';
+  String get cancel => 'Cancel';
 
   @override
-  String get selectLanguage => 'Select language';
+  String get save => 'Save';
 
   @override
-  String get englishLanguage => 'English';
-
-  @override
-  String get germanLanguage => 'German';
-
-  @override
-  String athleteGreeting(Object name) {
-    return 'Athlete: $name';
-  }
-
-  @override
-  String versionLabel(Object version) {
-    return 'Version $version';
-  }
-
-  @override
-  String get chooseFormatTitle => 'Choose format';
-
-  @override
-  String get chooseFormatSubtitle =>
-      'Each timer keeps the controls simple and uses its own color while running.';
-
-  @override
-  String get configure => 'Configure';
-
-  @override
-  String get amrapTitle => 'AMRAP';
-
-  @override
-  String get amrapDescription =>
-      'As many reps as possible within the clock you set.';
-
-  @override
-  String get amrapCardDescription => 'As many rounds or reps as possible.';
-
-  @override
-  String get forTimeTitle => 'For Time';
-
-  @override
-  String get forTimeDescription =>
-      'Race the clock and capture your best effort.';
-
-  @override
-  String get forTimeCardDescription => 'Race a target time or time cap.';
-
-  @override
-  String get emomTitle => 'EMOM';
-
-  @override
-  String get emomDescription =>
-      'Every minute on the minute with automated prompts.';
-
-  @override
-  String get emomCardDescription => 'Repeat work every minute or interval.';
-
-  @override
-  String get tabataTitle => 'Tabata';
-
-  @override
-  String get tabataDescription => 'Alternate intense work and purposeful rest.';
-
-  @override
-  String get tabataCardDescription => 'Alternate work and rest rounds.';
-
-  @override
-  String get duration => 'Duration';
-
-  @override
-  String get durationMinutes => 'Duration (minutes)';
-
-  @override
-  String get durationHelper => 'Tap to adjust minutes and seconds.';
-
-  @override
-  String get durationMinutesHelper =>
-      'Timer counts down from the duration you set.';
-
-  @override
-  String get timeCap => 'Time cap';
-
-  @override
-  String get timeCapMinutes => 'Time cap (minutes)';
-
-  @override
-  String get timeCapHelper => 'Tap to pick minutes and seconds for your cap.';
-
-  @override
-  String get timeCapMinutesHelper =>
-      'Timer counts up, showing the time cap and remaining time.';
-
-  @override
-  String get rounds => 'Rounds';
-
-  @override
-  String get roundsHelper => 'Total work intervals you want to complete.';
-
-  @override
-  String get tabataRoundsHelper => 'Number of cycles you want to complete.';
-
-  @override
-  String get intervalLength => 'Interval length';
-
-  @override
-  String get intervalLengthSeconds => 'Interval length (seconds)';
-
-  @override
-  String get intervalLengthHelper => 'Minutes and seconds for each round.';
-
-  @override
-  String get intervalLengthSecondsHelper =>
-      'Length of each work period before the next start.';
-
-  @override
-  String get workInterval => 'Work interval';
-
-  @override
-  String get workIntervalHelper => 'Minutes and seconds for effort.';
-
-  @override
-  String get restInterval => 'Rest interval';
-
-  @override
-  String get restIntervalHelper => 'Dial in recovery between rounds.';
-
-  @override
-  String get startTimer => 'Start Timer';
+  String get delete => 'Delete';
 
   @override
   String get done => 'Done';
 
   @override
-  String get timerTitle => 'Timer';
+  String get leave => 'Leave';
 
   @override
-  String get workout => 'Workout';
+  String get notes => 'Notes';
+
+  @override
+  String get notesHint => 'How did it feel? Scaling, weights used…';
+
+  @override
+  String get chooseFormatTitle => 'What\'s the workout today?';
+
+  @override
+  String get chooseFormatSubtitle =>
+      'Pick a format. Adjust it on the next screen.';
+
+  @override
+  String get amrapTitle => 'AMRAP';
+
+  @override
+  String get amrapDescription => 'As many rounds as possible';
+
+  @override
+  String get emomTitle => 'EMOM';
+
+  @override
+  String get emomDescription => 'Every minute on the minute';
+
+  @override
+  String get forTimeTitle => 'For Time';
+
+  @override
+  String get forTimeDescription => 'Race the clock, tap finish';
+
+  @override
+  String get tabataTitle => 'Tabata';
+
+  @override
+  String get tabataDescription => 'Work and rest intervals';
+
+  @override
+  String get benchmarks => 'Benchmarks';
+
+  @override
+  String get myWorkouts => 'My workouts';
+
+  @override
+  String deletePresetConfirm(String name) {
+    return 'Delete the saved workout \"$name\"?';
+  }
+
+  @override
+  String capLabel(String time) {
+    return '$time cap';
+  }
+
+  @override
+  String get workoutName => 'Workout name';
+
+  @override
+  String get duration => 'Duration';
+
+  @override
+  String get durationHelper => 'Total time on the clock.';
+
+  @override
+  String get timeCap => 'Time cap';
+
+  @override
+  String get timeCapHelper => 'The clock stops here if you have not finished.';
+
+  @override
+  String get rounds => 'Rounds';
+
+  @override
+  String get roundsHelper => 'Total work intervals.';
+
+  @override
+  String get tabataRoundsHelper => 'Number of work and rest cycles.';
+
+  @override
+  String get intervalLength => 'Interval length';
+
+  @override
+  String get intervalLengthHelper => 'Minutes and seconds per round.';
+
+  @override
+  String get workInterval => 'Work interval';
+
+  @override
+  String get workIntervalHelper => 'Minutes and seconds of effort.';
+
+  @override
+  String get restInterval => 'Rest interval';
+
+  @override
+  String get restIntervalHelper => 'Recovery between rounds.';
+
+  @override
+  String get countdownSeconds => 'Countdown (seconds)';
+
+  @override
+  String get countdownCaption => 'Time to get set before the clock starts.';
+
+  @override
+  String get invalidTimer => 'Set a duration and at least one round.';
+
+  @override
+  String get startTimer => 'Start timer';
+
+  @override
+  String get startRecording => 'Open camera';
+
+  @override
+  String get saveAsPreset => 'Save workout';
+
+  @override
+  String get presetSaved => 'Workout saved';
+
+  @override
+  String get recordProofTitle => 'Record proof video';
+
+  @override
+  String get recordProofSubtitle =>
+      'Film the workout with athlete, event and timer burned into the video.';
+
+  @override
+  String get noCamera => 'No camera available on this device.';
+
+  @override
+  String get athleteName => 'Athlete name';
+
+  @override
+  String get athleteNameHint => 'e.g. Sam Briggs';
+
+  @override
+  String get eventName => 'Event name';
+
+  @override
+  String get eventNameHint => 'e.g. Wodapalooza Qualifier';
+
+  @override
+  String get getReady => 'Get ready';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get restart => 'Restart';
+
+  @override
+  String get endWorkout => 'End';
+
+  @override
+  String get finishWorkout => 'Finish';
+
+  @override
+  String get removeRound => 'Remove a round';
+
+  @override
+  String roundCounter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get leaveWorkoutConfirm =>
+      'The workout is still running. Leave and discard it?';
+
+  @override
+  String get work => 'Work';
+
+  @override
+  String get rest => 'Rest';
 
   @override
   String get round => 'Round';
+
+  @override
+  String get complete => 'Complete';
 
   @override
   String get elapsed => 'Elapsed';
@@ -206,116 +247,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextStartLabel => 'Next start';
 
   @override
-  String get getReady => 'Get ready';
+  String get countdown => 'Countdown';
 
   @override
-  String get complete => 'Complete';
+  String get startsIn => 'Starts in';
 
   @override
-  String get timerPhase => 'Timer';
+  String get status => 'Status';
 
   @override
-  String get rest => 'Rest';
-
-  @override
-  String get work => 'Work';
-
-  @override
-  String get workoutComplete => 'Workout complete';
-
-  @override
-  String get workoutCompleteMessage =>
-      'Nice work! Take a breather or start another session.';
-
-  @override
-  String get restart => 'Restart';
-
-  @override
-  String get pause => 'Pause';
-
-  @override
-  String get resume => 'Resume';
-
-  @override
-  String get reset => 'Reset';
-
-  @override
-  String nextRest(Object time) {
-    return 'Next: Rest $time';
-  }
-
-  @override
-  String nextRound(Object round) {
-    return 'Next: Round $round';
-  }
-
-  @override
-  String failedInitializeCamera(Object error) {
-    return 'Failed to initialize camera: $error';
-  }
-
-  @override
-  String errorStartingRecording(Object error) {
-    return 'Error starting video recording: $error';
-  }
-
-  @override
-  String get videoSaved => 'Video with embedded overlay saved to gallery';
-
-  @override
-  String get failedSaveVideo => 'Failed to save video to gallery';
-
-  @override
-  String errorStoppingRecording(Object error) {
-    return 'Error stopping video recording: $error';
-  }
-
-  @override
-  String get stopBeforeClearing =>
-      'Stop recording before clearing the overlay.';
-
-  @override
-  String get timerInactive => 'Timer inactive';
-
-  @override
-  String emomRound(Object round) {
-    return 'EMOM • Round $round';
-  }
-
-  @override
-  String amrapRemaining(Object time) {
-    return 'AMRAP • $time remaining';
-  }
-
-  @override
-  String forTimeElapsed(Object time) {
-    return 'For Time • $time elapsed';
-  }
-
-  @override
-  String nextStartIn(Object time) {
-    return 'Next start in $time';
-  }
-
-  @override
-  String cap(Object time) {
-    return 'Cap $time';
-  }
-
-  @override
-  String targetRemaining(Object target, Object remaining) {
-    return 'Target $target • $remaining remaining';
-  }
-
-  @override
-  String get event => 'Event';
+  String get finalTime => 'Final time';
 
   @override
   String get athlete => 'Athlete';
 
   @override
-  String get tapDetailsOverlay =>
-      'Tap Details to add athlete and workout overlay.';
+  String get event => 'Event';
+
+  @override
+  String get workout => 'Workout';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get stop => 'Stop';
 
   @override
   String get rec => 'REC';
@@ -324,116 +280,433 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saving => 'SAVING';
 
   @override
-  String get details => 'Details';
+  String get switchCamera => 'Switch camera';
 
   @override
-  String get recordingDetails => 'Recording Details';
+  String get failedInitializeCamera => 'The camera could not be started.';
 
   @override
-  String get athleteName => 'Athlete name';
+  String get tryAgain => 'Try again';
 
   @override
-  String get athleteNameHint => 'e.g. Sam Briggs';
+  String get errorDetails => 'Details';
 
   @override
-  String get eventName => 'Event name';
-
-  @override
-  String get eventNameHint => 'e.g. Wodapalooza Qualifier';
-
-  @override
-  String get workoutQualifierTitle => 'Workout / qualifier title';
-
-  @override
-  String get workoutTitleHint => 'e.g. Qualifier 1 - Heavy Grace';
-
-  @override
-  String get countdown => 'Countdown';
-
-  @override
-  String get startsIn => 'Starts in';
-
-  @override
-  String get countdownSeconds => 'Countdown (seconds)';
-
-  @override
-  String get countdownCaption =>
-      'Delay the workout timer after recording starts.';
-
-  @override
-  String get enterCountdownSeconds => 'Enter countdown seconds';
-
-  @override
-  String get countdownNonNegative => 'Countdown must be 0 or higher';
-
-  @override
-  String get timerType => 'Timer type';
-
-  @override
-  String get timerTypeCaption =>
-      'Choose a format to overlay alongside the recording.';
-
-  @override
-  String get selectTimerType => 'Select timer type';
-
-  @override
-  String get secondsExampleHint => 'e.g. 60';
-
-  @override
-  String get roundsExampleHint => 'e.g. 12';
-
-  @override
-  String get minutesExampleHint => 'e.g. 20';
-
-  @override
-  String get noTimerOverlay => 'No timer overlay';
-
-  @override
-  String get saveSettings => 'Save settings';
-
-  @override
-  String get cancel => 'Cancel';
-
-  @override
-  String get noTimerOverlayMessage =>
-      'No timer overlay will be shown. You can still start and stop recording normally.';
-
-  @override
-  String get roundsCaption => 'How many intervals the EMOM should run.';
-
-  @override
-  String get enterIntervalLength => 'Enter the interval length';
-
-  @override
-  String get intervalPositive => 'Interval must be a positive number';
-
-  @override
-  String get enterRounds => 'Enter number of rounds';
-
-  @override
-  String get roundsPositive => 'Rounds must be a positive number';
-
-  @override
-  String get enterDurationMinutes => 'Enter a duration in minutes';
-
-  @override
-  String get durationPositive => 'Provide a positive number of minutes';
-
-  @override
-  String minutesUnit(Object value) {
-    return '$value min';
+  String errorStartingRecording(String error) {
+    return 'Error starting video recording: $error';
   }
 
   @override
-  String secondsUnit(Object value) {
-    return '$value sec';
+  String errorStoppingRecording(String error) {
+    return 'Error stopping video recording: $error';
   }
 
   @override
-  String get summary => 'Summary';
+  String get videoSaved => 'Video with overlay saved to the gallery';
 
   @override
-  String timeRound(Object time, Object round) {
-    return 'Time: $time\nRound: $round';
+  String get videoSavedPlain => 'Video saved to the gallery';
+
+  @override
+  String get videoSavedWithoutOverlay =>
+      'The overlay could not be added. The original video was saved to the gallery.';
+
+  @override
+  String videoKeptLocally(String path) {
+    return 'Could not save to the gallery. The video is kept at $path';
   }
+
+  @override
+  String get saveResult => 'Save result';
+
+  @override
+  String get editResult => 'Edit result';
+
+  @override
+  String get resultSaved => 'Result saved';
+
+  @override
+  String get cappedQuestion => 'Hit the time cap';
+
+  @override
+  String get capped => 'Capped';
+
+  @override
+  String get finishTime => 'Finish time (mm:ss)';
+
+  @override
+  String get invalidTime => 'Enter a time like 07:32';
+
+  @override
+  String get extraReps => 'Extra reps';
+
+  @override
+  String roundsAndReps(int rounds, int reps) {
+    return '$rounds rounds + $reps reps';
+  }
+
+  @override
+  String completedIn(String time) {
+    return 'Completed in $time';
+  }
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historySubtitle =>
+      'Tap a workout to edit it. Swipe left to delete.';
+
+  @override
+  String get noWorkoutsYet =>
+      'No workouts logged yet. Finish a timer to save your first result.';
+
+  @override
+  String deleteResultConfirm(String name) {
+    return 'Delete this result for \"$name\"?';
+  }
+
+  @override
+  String get bestScore => 'Best';
+
+  @override
+  String get videoRecorded => 'Video recorded';
+
+  @override
+  String get liftProgress => 'Lift progress';
+
+  @override
+  String get addLift => 'Add lift';
+
+  @override
+  String get editLift => 'Edit lift';
+
+  @override
+  String get saveLift => 'Save lift';
+
+  @override
+  String get chooseLift => 'Choose a lift';
+
+  @override
+  String weightIn(String unit) {
+    return 'Weight ($unit)';
+  }
+
+  @override
+  String get reps => 'Reps';
+
+  @override
+  String get enterWeight => 'Enter a weight';
+
+  @override
+  String get enterReps => 'Enter reps';
+
+  @override
+  String get deleteLiftConfirm => 'Delete this lift entry?';
+
+  @override
+  String get noLiftsYet => 'No lifts recorded yet';
+
+  @override
+  String get searchLifts => 'Search lifts';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get noMatchingLifts => 'No matching lifts';
+
+  @override
+  String get rangeAll => 'All';
+
+  @override
+  String get rangeYear => '1 year';
+
+  @override
+  String get rangeSixMonths => '6 months';
+
+  @override
+  String get rangeThreeMonths => '3 months';
+
+  @override
+  String get currentPr => 'Current PR';
+
+  @override
+  String weightTimesReps(String weight, String unit, int reps) {
+    return '$weight $unit × $reps';
+  }
+
+  @override
+  String estimatedOneRepMaxValue(String weight, String unit) {
+    return 'e1RM $weight $unit';
+  }
+
+  @override
+  String get estimatedOneRepMaxTrend => 'Estimated 1RM over time';
+
+  @override
+  String get needTwoEntries => 'Add at least two entries to see a trend';
+
+  @override
+  String get liftHistory => 'History';
+
+  @override
+  String repsAtWeight(int reps, String weight, String unit) {
+    return '$reps × $weight $unit';
+  }
+
+  @override
+  String get newPr => 'NEW PR';
+
+  @override
+  String get strengthTools => 'Percentages & plates';
+
+  @override
+  String percentagesOf(String weight, String unit) {
+    return 'Percentages of $weight $unit';
+  }
+
+  @override
+  String get repMaxes => 'Best weight per rep count';
+
+  @override
+  String repMaxLabel(int reps) {
+    return '${reps}RM';
+  }
+
+  @override
+  String get plateCalculator => 'Plate calculator';
+
+  @override
+  String targetWeight(String unit) {
+    return 'Target ($unit)';
+  }
+
+  @override
+  String barWeight(String weight, String unit) {
+    return '$weight $unit bar';
+  }
+
+  @override
+  String get plateCalculatorHint =>
+      'Enter a target weight to see the plates for each side.';
+
+  @override
+  String get targetBelowBar => 'The target is lighter than the bar.';
+
+  @override
+  String get emptyBar => 'Empty bar';
+
+  @override
+  String platesPerSide(String plates) {
+    return 'Per side: $plates';
+  }
+
+  @override
+  String closestLoad(String weight, String unit) {
+    return 'Closest possible load: $weight $unit';
+  }
+
+  @override
+  String bestWithScore(String score) {
+    return 'Best $score';
+  }
+
+  @override
+  String get notDoneYet => 'Not done yet';
+
+  @override
+  String repsCount(int count) {
+    return '$count reps';
+  }
+
+  @override
+  String totalDuration(String time) {
+    return 'Total $time';
+  }
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get features => 'Features';
+
+  @override
+  String get showStatsTitle => 'Stats tab';
+
+  @override
+  String get showStatsSubtitle =>
+      'Log lifts and track PRs, estimated 1RM, percentages and plates.';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get appVersion => 'App version';
+
+  @override
+  String get preferredLanguage => 'Language';
+
+  @override
+  String get systemLanguage => 'System';
+
+  @override
+  String get englishLanguage => 'English';
+
+  @override
+  String get germanLanguage => 'German';
+
+  @override
+  String get weightUnit => 'Weight unit';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupDescription =>
+      'Export your lifts and workouts as CSV files, or import a previous export. Imported entries replace entries with the same ID.';
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get importCsv => 'Import CSV';
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String importFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get importUnrecognized => 'This file is not a WODRepLog export.';
+
+  @override
+  String importSummary(int lifts, int workouts, int qualifiers, int skipped) {
+    return 'Imported $lifts lifts, $workouts workouts and $qualifiers qualifier attempts ($skipped rows skipped).';
+  }
+
+  @override
+  String get tabQualifiers => 'Qualifiers';
+
+  @override
+  String get qualifiersTitle => 'Qualifiers';
+
+  @override
+  String get qualifiersSubtitle =>
+      'Open and qualifier attempts. Tap one to edit it, swipe left to delete.';
+
+  @override
+  String get noQualifiersYet =>
+      'No qualifier workouts yet. Log your first attempt.';
+
+  @override
+  String get addQualifier => 'Log attempt';
+
+  @override
+  String get editQualifier => 'Edit attempt';
+
+  @override
+  String get saveQualifier => 'Save attempt';
+
+  @override
+  String deleteQualifierConfirm(String workout) {
+    return 'Delete this attempt at $workout?';
+  }
+
+  @override
+  String get qualifierEvent => 'Event';
+
+  @override
+  String get qualifierEventHint => 'e.g. Open 2026';
+
+  @override
+  String get enterEvent => 'Enter the event';
+
+  @override
+  String get qualifierWorkout => 'Workout';
+
+  @override
+  String get qualifierWorkoutHint => 'e.g. 26.1';
+
+  @override
+  String get enterWorkout => 'Enter the workout';
+
+  @override
+  String get division => 'Division';
+
+  @override
+  String get divisionRx => 'Rx';
+
+  @override
+  String get divisionScaled => 'Scaled';
+
+  @override
+  String get divisionFoundations => 'Foundations';
+
+  @override
+  String get scoredBy => 'Scored by';
+
+  @override
+  String get scoreTime => 'Time';
+
+  @override
+  String get scoreReps => 'Reps';
+
+  @override
+  String get scoreRoundsReps => 'Rounds + reps';
+
+  @override
+  String get scoreLoad => 'Load';
+
+  @override
+  String get enterTime => 'Enter a time like 12:34';
+
+  @override
+  String get hitTimeCap => 'Hit the time cap';
+
+  @override
+  String get repsAtCap => 'Reps at the cap';
+
+  @override
+  String get enterRounds => 'Enter rounds';
+
+  @override
+  String get tiebreakOptional => 'Tiebreak (optional, mm:ss)';
+
+  @override
+  String tiebreakValue(String time) {
+    return 'TB $time';
+  }
+
+  @override
+  String cappedScore(int reps) {
+    return 'CAP + $reps';
+  }
+
+  @override
+  String get submitted => 'Submitted';
+
+  @override
+  String get submittedSubtitle => 'This score went to the leaderboard.';
+
+  @override
+  String get showQualifiersTitle => 'Qualifiers tab';
+
+  @override
+  String get recordAttempt => 'Record attempt';
+
+  @override
+  String get attemptSaved => 'Attempt saved';
+
+  @override
+  String get timerFormat => 'Timer';
+
+  @override
+  String get showQualifiersSubtitle =>
+      'Log Open and qualifier attempts with division and leaderboard status.';
 }

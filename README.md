@@ -9,7 +9,7 @@
   |
   <a href="#features">Features</a>
   |
-  <a href="#recording-workflow">Recording Workflow</a>
+  <a href="#workout-workflow">Workout Workflow</a>
   |
   <a href="#developer-notes">Developer Notes</a>
   |
@@ -18,12 +18,12 @@
 
 WODRepLog is a Flutter workout logging app for setting CrossFit-style timers, recording workout proof videos with overlays, and tracking strength progress over time.
 
-The app is built around a simple flow:
+The app is built around one workout session:
 
-1. Set up a workout timer for AMRAP, EMOM, For Time, or Tabata.
-2. Configure athlete, event, workout, countdown, and timer overlay details.
-3. Record workout proof video with the configured overlay.
-4. Log lifts and review PRs, estimated 1RM progress, and reps at weight.
+1. Pick a format (AMRAP, EMOM, For Time, Tabata), a benchmark, or one of your saved workouts.
+2. Adjust the timer and optionally turn on proof-video recording.
+3. Run the workout with audio cues, then save your score to the history.
+4. Log lifts and review PRs, estimated 1RM progress, and percentage, rep-max, and plate tools.
 
 ## Quick Start
 
@@ -41,39 +41,54 @@ flutter emulators --launch Pixel_10
 flutter run
 ```
 
-The app uses Flutter `3.44.1` and Dart `3.12.1` as declared in `pubspec.yaml`.
+The app uses Flutter `3.50.3` and Dart `3.14.3` as declared in `pubspec.yaml`.
 
 ## Features
 
-- Branded main tabs for Timer, Log, and Stats.
-- AMRAP, EMOM, For Time, and Tabata timer setup flows.
-- Compact timer controls for minutes, seconds, rounds, work intervals, and rest intervals.
-- Full-screen workout timer with pause, resume, and reset controls.
-- Recording setup screen for athlete, event, workout, countdown, and timer overlay details.
-- Camera recording view with workout metadata and timer overlays.
-- Persisted Log tab settings so the latest recording setup is restored.
-- Strength stats for lifts, including PR detection, estimated 1RM trends, and reps-at-weight history.
-- Preset lift selector with Olympic lifts, powerlifting lifts, machine lifts, and common accessory movements.
-- English and German localization support.
+- Workout, History, and Qualifiers tabs, plus Settings from the header. The Qualifiers tab can be hidden in Settings > Features. The Stats tab is off by default and can be enabled in Settings > Features. The app version is shown in Settings > About.
+- AMRAP, EMOM, For Time, and Tabata timers with benchmark workouts (Fran, Grace, Cindy, Chelsea, Tabata) and saveable presets.
+- Drift-free timing from a monotonic clock, with pause/resume, a configurable start countdown, and a screen that stays awake.
+- Audio and haptic cues: countdown beeps, 3-2-1 warnings before each phase change, work/rest changes, halfway, and finish.
+- Scoring: a Finish button for For Time, a round counter for AMRAP, and a result sheet for rounds, reps, finish time, and notes.
+- Workout history with edit, delete, and best-score markers.
+- Optional proof video with athlete, event, workout, and timer burned into the video on Android (Media3) and iOS (AVFoundation).
+- Recordings are never lost: if the overlay fails the original video is saved, and if the gallery save fails the video stays in app storage.
+- Qualification workouts (Open, quarterfinals, online qualifiers): every attempt with division, score, tiebreak, and leaderboard status, plus best-attempt markers.
+- Lift log with edit, delete, notes, time-range filters, PR detection, and an estimated 1RM chart.
+- Strength tools: percentage table, best weight per rep count, and a plate calculator.
+- kg or lb display, English and German localization, and CSV export and import for backups.
 
-## Recording Workflow
+## Workout Workflow
 
-WODRepLog keeps overlay setup separate from the camera screen. The Log tab is where recording details are configured before entering the camera view.
+1. Choose a format, benchmark, or saved workout on the Workout tab.
+2. Set the timer, name, and countdown. Save it as a preset if you want to reuse it.
+3. To film the workout, turn on `Record proof video` and fill in athlete and event.
+4. Start. Without recording, the timer runs full screen; with recording, the camera opens and the timer starts after the countdown.
+5. When the workout ends, save the result. It appears in the History tab.
 
-1. Enter athlete, event, workout, countdown, and timer overlay settings in the Log tab.
-2. Tap `Recording`.
-3. The latest settings are saved locally.
-4. The camera view opens with the configured overlay.
-5. Start and stop the recording from the camera view.
+Proof videos are processed in Dart and drawn natively: the app records a timeline of start, pause, resume, and finish events, computes the overlay text for every second of video, and the native code only draws it. The overlay therefore matches what actually happened, including pauses.
+
+## Qualifiers Workflow
+
+1. On the Qualifiers tab, tap `+` and enter the event (for example `Open 2026`) and workout (for example `26.1`).
+2. Choose the division (Rx, Scaled, Foundations) and how the workout is scored: time (or reps at the cap), reps, rounds + reps, or load.
+3. Add the score, an optional tiebreak time, the date, and whether you submitted it to the leaderboard.
+4. To film an attempt, tap the camera button (next to a workout, or at the top for a new one). Set the event, workout, division, and timer; recording is on by default. The burned-in overlay shows athlete, event, workout with division (for example `26.1 · Rx`), and the live timer. When you stop, the attempt sheet opens prefilled with the finish time (or capped) or AMRAP rounds, and the attempt is marked as having a video.
+5. Use the `+` next to a workout to log another attempt with the same event, workout, division, and scoring. When there are several attempts in one division, the best one is marked.
+6. Tap an attempt to edit it; swipe left or long-press to delete it.
 
 ## Stats Workflow
 
-The Stats tab tracks lift entries over time.
+Enable the Stats tab in Settings > Features first.
 
-1. Add a lift from the preset lift dropdown.
-2. Enter weight and reps.
-3. Choose the displayed lift from the Stats dropdown.
-4. Review current PR, estimated 1RM trend, and recent reps at weight.
+1. Add a lift from the preset list, with weight, reps, date, and notes.
+2. Pick a lift and a time range to see the current PR, estimated 1RM trend, and history.
+3. Tap an entry to edit or delete it.
+4. Open `Percentages & plates` for training percentages, rep maxes, and the plate calculator.
+
+## Backup
+
+Settings > Backup exports three CSV files (lifts, workouts, and qualifiers) through the share sheet. Importing a previous export adds its rows; rows with the same ID replace existing entries. Data is stored in a local SQLite database; lifts from older app versions are migrated automatically on first launch.
 
 ## Developer Notes
 
@@ -83,11 +98,19 @@ Run the static analyzer:
 flutter analyze
 ```
 
-Run tests:
+Run tests (domain logic, database migrations with in-memory SQLite, CSV, the session controller, recording processing, and widget smoke tests):
 
 ```powershell
 flutter test
 ```
+
+Code layout:
+
+- `lib/domain/`: pure Dart logic (timer engine, session timeline, cues, overlay text, strength tools, models).
+- `lib/data/`: SQLite database and migrations, repositories, CSV, settings.
+- `lib/application/`: the workout session controller.
+- `lib/services/`: platform channels, recording processing, data export/import.
+- `lib/ui/`: screens and widgets.
 
 Regenerate launcher icons after changing the icon assets:
 
@@ -101,9 +124,9 @@ Direct Dart and Flutter dependencies in `pubspec.yaml` are pinned to exact versi
 
 For a local Windows release APK build, install:
 
-- Flutter `3.44.1` or newer compatible with the pinned SDK constraints.
+- Flutter `3.50.3` or newer compatible with the pinned SDK constraints.
 - A JDK with `keytool` on `PATH`.
-- Android SDK with platform `android-36` and build tools installed.
+- Android SDK with platform `android-37`, build tools, and the command-line tools installed (Flutter needs them to strip debug symbols from release builds).
 
 Then run:
 

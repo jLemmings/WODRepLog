@@ -51,5 +51,7 @@
 	<string>We need access to your microphone for recording videos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We need access to your photo library to save videos.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>We need access to your photo library to save proof videos.</string>
 </dict>
 </plist>

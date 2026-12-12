@@ -4,23 +4,25 @@ enum WorkoutTimerType { emom, amrap, forTime, tabata }
 
 enum WorkoutTimerPhase { work, rest, complete }
 
-typedef TimerConfiguration = WorkoutTimerConfiguration;
-
+/// Immutable description of a workout timer.
+///
+/// * AMRAP and For Time use a single phase of [workSeconds] (the duration or
+///   time cap).
+/// * EMOM repeats [workSeconds] for [rounds].
+/// * Tabata alternates [workSeconds] and [restSeconds] for [rounds]; the last
+///   round has no trailing rest.
 class WorkoutTimerConfiguration {
   const WorkoutTimerConfiguration({
     required this.type,
-    int? workSeconds,
-    int? intervalSeconds,
-    this.restSeconds,
-    this.rounds,
-    this.totalSeconds,
-  }) : workSeconds = workSeconds ?? intervalSeconds;
+    required this.workSeconds,
+    this.restSeconds = 0,
+    this.rounds = 0,
+  });
 
   factory WorkoutTimerConfiguration.amrap({required int totalSeconds}) {
     return WorkoutTimerConfiguration(
       type: WorkoutTimerType.amrap,
       workSeconds: totalSeconds,
-      totalSeconds: totalSeconds,
     );
   }
 
@@ -28,7 +30,6 @@ class WorkoutTimerConfiguration {
     return WorkoutTimerConfiguration(
       type: WorkoutTimerType.forTime,
       workSeconds: totalSeconds,
-      totalSeconds: totalSeconds,
     );
   }
 
@@ -40,7 +41,6 @@ class WorkoutTimerConfiguration {
       type: WorkoutTimerType.emom,
       workSeconds: intervalSeconds,
       rounds: rounds,
-      totalSeconds: intervalSeconds * rounds,
     );
   }
 
@@ -54,31 +54,66 @@ class WorkoutTimerConfiguration {
       workSeconds: workSeconds,
       restSeconds: restSeconds,
       rounds: rounds,
-      totalSeconds: (rounds * (workSeconds + restSeconds)) - restSeconds,
+    );
+  }
+
+  /// Parses [toJson] output. Returns null for unknown or invalid data.
+  static WorkoutTimerConfiguration? fromJson(Map<String, Object?>? json) {
+    if (json == null) return null;
+    final type = WorkoutTimerType.values
+        .where((value) => value.name == json['type'])
+        .firstOrNull;
+    final work = (json['workSeconds'] as num?)?.toInt();
+    if (type == null || work == null || work <= 0) return null;
+    return WorkoutTimerConfiguration(
+      type: type,
+      workSeconds: work,
+      restSeconds: (json['restSeconds'] as num?)?.toInt() ?? 0,
+      rounds: (json['rounds'] as num?)?.toInt() ?? 0,
     );
   }
 
   final WorkoutTimerType type;
-  final int? workSeconds;
-  final int? restSeconds;
-  final int? rounds;
-  final int? totalSeconds;
+  final int workSeconds;
+  final int restSeconds;
+  final int rounds;
 
-  int? get intervalSeconds => workSeconds;
-  int get primaryWorkSeconds => math.max(workSeconds ?? totalSeconds ?? 0, 0);
-  int get totalWorkoutSeconds =>
-      math.max(totalSeconds ?? _deriveTotalSeconds(), 0);
-  int get roundCount => math.max(rounds ?? 0, 0);
-  int get restIntervalSeconds => math.max(restSeconds ?? 0, 0);
-  bool get hasRounds => roundCount > 0;
-  bool get hasRest => restIntervalSeconds > 0;
+  int get primaryWorkSeconds => math.max(workSeconds, 0);
+  int get roundCount => math.max(rounds, 0);
+  int get restIntervalSeconds =>
+      type == WorkoutTimerType.tabata ? math.max(restSeconds, 0) : 0;
+  bool get hasRounds =>
+      roundCount > 0 &&
+      (type == WorkoutTimerType.emom || type == WorkoutTimerType.tabata);
+  bool get hasRest => hasRounds && restIntervalSeconds > 0;
 
-  int _deriveTotalSeconds() {
+  /// True when the timer counts up towards a cap instead of down.
+  bool get countsUp => type == WorkoutTimerType.forTime;
+
+  int get totalWorkoutSeconds {
     if (!hasRounds) return primaryWorkSeconds;
-    if (!hasRest) return primaryWorkSeconds * roundCount;
-    return (roundCount * (primaryWorkSeconds + restIntervalSeconds)) -
-        restIntervalSeconds;
+    final cycle = primaryWorkSeconds + restIntervalSeconds;
+    return math.max(roundCount * cycle - restIntervalSeconds, 0);
   }
+
+  Map<String, Object?> toJson() => {
+    'type': type.name,
+    'workSeconds': workSeconds,
+    'restSeconds': restSeconds,
+    'rounds': rounds,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is WorkoutTimerConfiguration &&
+      other.type == type &&
+      other.workSeconds == workSeconds &&
+      other.restIntervalSeconds == restIntervalSeconds &&
+      other.roundCount == roundCount;
+
+  @override
+  int get hashCode =>
+      Object.hash(type, workSeconds, restIntervalSeconds, roundCount);
 }
 
 class WorkoutTimerSnapshot {
@@ -109,220 +144,72 @@ class WorkoutTimerSnapshot {
   double get totalProgress => totalWorkoutSeconds == 0
       ? 0
       : (overallElapsed / totalWorkoutSeconds).clamp(0, 1).toDouble();
-
-  WorkoutTimerSnapshot copyWith({
-    WorkoutTimerPhase? phase,
-    int? currentRound,
-    int? phaseDuration,
-    int? phaseRemaining,
-    int? overallElapsed,
-    int? totalWorkoutSeconds,
-  }) {
-    return WorkoutTimerSnapshot(
-      phase: phase ?? this.phase,
-      currentRound: currentRound ?? this.currentRound,
-      phaseDuration: phaseDuration ?? this.phaseDuration,
-      phaseRemaining: phaseRemaining ?? this.phaseRemaining,
-      overallElapsed: overallElapsed ?? this.overallElapsed,
-      totalWorkoutSeconds: totalWorkoutSeconds ?? this.totalWorkoutSeconds,
-    );
-  }
 }
 
+/// Pure timer maths: the state at any elapsed second is computed directly,
+/// so callers can derive it from a monotonic clock without drift.
 class WorkoutTimerEngine {
   const WorkoutTimerEngine(this.configuration);
 
   final WorkoutTimerConfiguration configuration;
 
-  WorkoutTimerSnapshot initialSnapshot() {
-    final duration = configuration.primaryWorkSeconds;
-    return WorkoutTimerSnapshot(
-      phase: duration <= 0
-          ? WorkoutTimerPhase.complete
-          : WorkoutTimerPhase.work,
-      currentRound: 1,
-      phaseDuration: duration,
-      phaseRemaining: duration,
-      overallElapsed: 0,
-      totalWorkoutSeconds: configuration.totalWorkoutSeconds,
-    );
-  }
+  WorkoutTimerSnapshot initialSnapshot() => snapshotAt(0);
 
-  WorkoutTimerSnapshot tick(WorkoutTimerSnapshot snapshot) {
-    if (snapshot.isComplete) return snapshot;
+  /// Advances [snapshot] by one second.
+  WorkoutTimerSnapshot tick(WorkoutTimerSnapshot snapshot) =>
+      snapshotAt(snapshot.overallElapsed + 1);
 
-    final elapsed = (snapshot.overallElapsed + 1)
-        .clamp(0, snapshot.totalWorkoutSeconds)
-        .toInt();
-    final remaining = math.max(snapshot.phaseRemaining - 1, 0);
+  WorkoutTimerSnapshot snapshotAt(int elapsedSeconds) {
+    final config = configuration;
+    final total = config.totalWorkoutSeconds;
+    final elapsed = elapsedSeconds.clamp(0, total).toInt();
+    final work = config.primaryWorkSeconds;
 
-    if (remaining > 0) {
-      return snapshot.copyWith(
-        phaseRemaining: remaining,
+    if (total <= 0 || elapsed >= total) {
+      return WorkoutTimerSnapshot(
+        phase: WorkoutTimerPhase.complete,
+        currentRound: math.max(config.roundCount, 1),
+        phaseDuration: config.hasRounds ? work : total,
+        phaseRemaining: 0,
         overallElapsed: elapsed,
+        totalWorkoutSeconds: total,
       );
     }
 
-    return _nextPhase(snapshot, elapsed) ??
-        snapshot.copyWith(
-          phase: WorkoutTimerPhase.complete,
-          phaseRemaining: 0,
-          overallElapsed: elapsed,
-        );
-  }
-
-  WorkoutTimerSnapshot? _nextPhase(WorkoutTimerSnapshot snapshot, int elapsed) {
-    if (!configuration.hasRounds) return null;
-
-    final totalRounds = configuration.roundCount;
-    if (snapshot.phase == WorkoutTimerPhase.work) {
-      if (configuration.hasRest && snapshot.currentRound < totalRounds) {
-        return snapshot.copyWith(
-          phase: WorkoutTimerPhase.rest,
-          phaseDuration: configuration.restIntervalSeconds,
-          phaseRemaining: configuration.restIntervalSeconds,
-          overallElapsed: elapsed,
-        );
-      }
-
-      if (snapshot.currentRound < totalRounds) {
-        return snapshot.copyWith(
-          phase: WorkoutTimerPhase.work,
-          currentRound: snapshot.currentRound + 1,
-          phaseDuration: configuration.primaryWorkSeconds,
-          phaseRemaining: configuration.primaryWorkSeconds,
-          overallElapsed: elapsed,
-        );
-      }
-
-      return null;
-    }
-
-    if (snapshot.phase == WorkoutTimerPhase.rest &&
-        snapshot.currentRound < totalRounds) {
-      return snapshot.copyWith(
+    if (!config.hasRounds) {
+      return WorkoutTimerSnapshot(
         phase: WorkoutTimerPhase.work,
-        currentRound: snapshot.currentRound + 1,
-        phaseDuration: configuration.primaryWorkSeconds,
-        phaseRemaining: configuration.primaryWorkSeconds,
+        currentRound: 1,
+        phaseDuration: work,
+        phaseRemaining: work - elapsed,
         overallElapsed: elapsed,
+        totalWorkoutSeconds: total,
       );
     }
 
-    return null;
-  }
-}
-
-class TimerOverlayLine {
-  const TimerOverlayLine(this.label, this.value);
-
-  final String label;
-  final String value;
-}
-
-class TimerOverlayLabels {
-  const TimerOverlayLabels({
-    required this.countdown,
-    required this.startsIn,
-    required this.remaining,
-    required this.round,
-    required this.emom,
-    required this.amrap,
-    required this.forTime,
-    required this.nextStart,
-    required this.elapsed,
-    required this.remainingSuffix,
-    required this.elapsedSuffix,
-  });
-
-  final String countdown;
-  final String startsIn;
-  final String remaining;
-  final String round;
-  final String emom;
-  final String amrap;
-  final String forTime;
-  final String nextStart;
-  final String elapsed;
-  final String remainingSuffix;
-  final String elapsedSuffix;
-}
-
-List<TimerOverlayLine> buildTimerOverlayLines({
-  required WorkoutTimerConfiguration? configuration,
-  required int elapsedSeconds,
-  required int countdownRemaining,
-  required TimerOverlayLabels labels,
-}) {
-  if (countdownRemaining > 0) {
-    return [
-      TimerOverlayLine(labels.countdown, labels.startsIn),
-      TimerOverlayLine(labels.remaining, '${countdownRemaining}s'),
-    ];
-  }
-
-  final config = configuration;
-  if (config == null) return const [];
-
-  final elapsed = math.max(elapsedSeconds, 0);
-  switch (config.type) {
-    case WorkoutTimerType.emom:
-      final interval = math.max(config.primaryWorkSeconds, 1);
-      final rounds = config.roundCount;
-      final roundIndex = (elapsed ~/ interval) + 1;
-      final currentRound = rounds > 0
-          ? math.min(roundIndex, rounds)
-          : roundIndex;
-      final primary = rounds > 0
-          ? '${labels.round} $currentRound/$rounds'
-          : '${labels.round} $currentRound';
-      final remaining = interval - (elapsed % interval);
-      return [
-        TimerOverlayLine(labels.emom, primary),
-        TimerOverlayLine(labels.nextStart, formatSeconds(remaining)),
-        TimerOverlayLine(labels.elapsed, formatSeconds(elapsed)),
-      ];
-    case WorkoutTimerType.amrap:
-      final remaining = math.max(config.totalWorkoutSeconds - elapsed, 0);
-      return [
-        TimerOverlayLine(
-          labels.amrap,
-          '${formatSeconds(remaining)} ${labels.remainingSuffix}',
-        ),
-        TimerOverlayLine(labels.elapsed, formatSeconds(elapsed)),
-      ];
-    case WorkoutTimerType.forTime:
-      final remaining = math.max(config.totalWorkoutSeconds - elapsed, 0);
-      return [
-        TimerOverlayLine(
-          labels.forTime,
-          '${formatSeconds(elapsed)} ${labels.elapsedSuffix}',
-        ),
-        TimerOverlayLine(labels.remaining, formatSeconds(remaining)),
-      ];
-    case WorkoutTimerType.tabata:
-      final engine = WorkoutTimerEngine(config);
-      var snapshot = engine.initialSnapshot();
-      for (var i = 0; i < elapsed && !snapshot.isComplete; i++) {
-        snapshot = engine.tick(snapshot);
-      }
-      final phaseLabel = snapshot.phase == WorkoutTimerPhase.rest
-          ? labels.remaining
-          : labels.round;
-      return [
-        TimerOverlayLine(
-          labels.round,
-          '${snapshot.currentRound}/${config.roundCount}',
-        ),
-        TimerOverlayLine(phaseLabel, formatSeconds(snapshot.phaseRemaining)),
-        TimerOverlayLine(labels.elapsed, formatSeconds(elapsed)),
-      ];
+    final rest = config.restIntervalSeconds;
+    final cycle = work + rest;
+    final roundIndex = elapsed ~/ cycle;
+    final withinCycle = elapsed % cycle;
+    final inWork = withinCycle < work;
+    return WorkoutTimerSnapshot(
+      phase: inWork ? WorkoutTimerPhase.work : WorkoutTimerPhase.rest,
+      currentRound: roundIndex + 1,
+      phaseDuration: inWork ? work : rest,
+      phaseRemaining: inWork ? work - withinCycle : cycle - withinCycle,
+      overallElapsed: elapsed,
+      totalWorkoutSeconds: total,
+    );
   }
 }
 
 String formatSeconds(int totalSeconds) {
   final safeSeconds = math.max(totalSeconds, 0);
-  final minutes = safeSeconds ~/ 60;
+  final hours = safeSeconds ~/ 3600;
+  final minutes = (safeSeconds % 3600) ~/ 60;
   final seconds = safeSeconds % 60;
-  return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+  final mm = minutes.toString().padLeft(2, '0');
+  final ss = seconds.toString().padLeft(2, '0');
+  if (hours > 0) return '$hours:$mm:$ss';
+  return '$mm:$ss';
 }
