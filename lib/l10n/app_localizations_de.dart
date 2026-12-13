@@ -713,4 +713,50 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get showQualifiersSubtitle =>
       'Open- und Qualifikationsversuche mit Division und Leaderboard-Status erfassen.';
+
+  @override
+  String get barPathTitle => 'Stangenweg';
+
+  @override
+  String get barPathDescription =>
+      'Filme einen Lift von der Seite und sieh, wie gerade die Stange lief';
+
+  @override
+  String get barPathSearching =>
+      'Filme von der Seite, die ganze Hantelscheibe im Bild';
+
+  @override
+  String get barPathFound =>
+      'Scheibe erkannt. Falsche? Tippe auf die richtige.';
+
+  @override
+  String get barPathLost => 'Scheibe verloren. Halte sie im Bild.';
+
+  @override
+  String get barPathProcessing => 'Stangenweg wird gezeichnet…';
+
+  @override
+  String get barPathHorizontalRange => 'Horizontale Spanne';
+
+  @override
+  String get barPathMaxLeft => 'Max. links';
+
+  @override
+  String get barPathMaxRight => 'Max. rechts';
+
+  @override
+  String get barPathVerticalTravel => 'Vertikaler Weg';
+
+  @override
+  String get barPathPeakSpeed => 'Max. Stangentempo';
+
+  @override
+  String get barPathNoData =>
+      'In diesem Video wurde keine Scheibe verfolgt. Filme von der Seite mit der ganzen Scheibe im Bild.';
+
+  @override
+  String get barPathPlateNote => 'Gemessen an einer 45-cm-Standardscheibe.';
+
+  @override
+  String get barPathFilmAgain => 'Nochmal filmen';
 }

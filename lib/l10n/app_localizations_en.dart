@@ -709,4 +709,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showQualifiersSubtitle =>
       'Log Open and qualifier attempts with division and leaderboard status.';
+
+  @override
+  String get barPathTitle => 'Bar path';
+
+  @override
+  String get barPathDescription =>
+      'Film a lift from the side and see how straight the bar moved';
+
+  @override
+  String get barPathSearching =>
+      'Film from the side with the whole plate in view';
+
+  @override
+  String get barPathFound => 'Plate found. Wrong one? Tap the right plate.';
+
+  @override
+  String get barPathLost => 'Plate lost. Keep it in view.';
+
+  @override
+  String get barPathProcessing => 'Drawing the bar path…';
+
+  @override
+  String get barPathHorizontalRange => 'Horizontal range';
+
+  @override
+  String get barPathMaxLeft => 'Max left';
+
+  @override
+  String get barPathMaxRight => 'Max right';
+
+  @override
+  String get barPathVerticalTravel => 'Vertical travel';
+
+  @override
+  String get barPathPeakSpeed => 'Peak bar speed';
+
+  @override
+  String get barPathNoData =>
+      'No plate was tracked in this video. Film from the side with the whole plate in view.';
+
+  @override
+  String get barPathPlateNote => 'Measured against a standard 45 cm plate.';
+
+  @override
+  String get barPathFilmAgain => 'Film again';
 }

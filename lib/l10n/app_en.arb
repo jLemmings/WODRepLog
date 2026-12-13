@@ -440,5 +440,19 @@
   "recordAttempt": "Record attempt",
   "attemptSaved": "Attempt saved",
   "timerFormat": "Timer",
-  "showQualifiersSubtitle": "Log Open and qualifier attempts with division and leaderboard status."
+  "showQualifiersSubtitle": "Log Open and qualifier attempts with division and leaderboard status.",
+  "barPathTitle": "Bar path",
+  "barPathDescription": "Film a lift from the side and see how straight the bar moved",
+  "barPathSearching": "Film from the side with the whole plate in view",
+  "barPathFound": "Plate found. Wrong one? Tap the right plate.",
+  "barPathLost": "Plate lost. Keep it in view.",
+  "barPathProcessing": "Drawing the bar path…",
+  "barPathHorizontalRange": "Horizontal range",
+  "barPathMaxLeft": "Max left",
+  "barPathMaxRight": "Max right",
+  "barPathVerticalTravel": "Vertical travel",
+  "barPathPeakSpeed": "Peak bar speed",
+  "barPathNoData": "No plate was tracked in this video. Film from the side with the whole plate in view.",
+  "barPathPlateNote": "Measured against a standard 45 cm plate.",
+  "barPathFilmAgain": "Film again"
 }

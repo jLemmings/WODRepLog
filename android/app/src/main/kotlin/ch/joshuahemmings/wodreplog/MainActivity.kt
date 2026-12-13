@@ -3,7 +3,9 @@ package ch.joshuahemmings.wodreplog
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.media.AudioManager
 import android.media.MediaMetadataRetriever
@@ -129,10 +131,17 @@ class MainActivity : FlutterActivity() {
             metadataLines = metadataLines,
             timerFrames = timerFrames,
         )
+        val barPath = parseBarPath(arguments, videoSize.first, videoSize.second)
+        // The bar path sits under the text panels.
+        val overlays = if (barPath.isEmpty()) {
+            listOf(overlay)
+        } else {
+            listOf(BarPathOverlay(videoSize.first, videoSize.second, barPath), overlay)
+        }
 
         val effects = Effects(
             emptyList(),
-            listOf<Effect>(OverlayEffect(listOf(overlay))),
+            listOf<Effect>(OverlayEffect(overlays)),
         )
         val mediaItem = MediaItem.fromUri(Uri.fromFile(inputFile))
         val editedMediaItem = EditedMediaItem.Builder(mediaItem)
@@ -164,6 +173,29 @@ class MainActivity : FlutterActivity() {
             .build()
 
         transformer.start(editedMediaItem, outputPath)
+    }
+
+    /**
+     * Reads `barPath` (`{t: ms, x, y}` maps in an upright frame whose
+     * width / height is `barPathAspect`) and maps the points onto the video:
+     * both frames are assumed to show the full height, centred.
+     */
+    private fun parseBarPath(arguments: Map<*, *>?, width: Int, height: Int): List<BarPoint> {
+        val raw = arguments?.get("barPath") as? List<*> ?: return emptyList()
+        val videoAspect = width.toFloat() / height
+        val sourceAspect = (arguments?.get("barPathAspect") as? Number)?.toFloat() ?: videoAspect
+        val factor = sourceAspect / videoAspect
+        return raw.mapNotNull { item ->
+            val map = item as? Map<*, *> ?: return@mapNotNull null
+            val t = (map["t"] as? Number)?.toLong() ?: return@mapNotNull null
+            val x = (map["x"] as? Number)?.toFloat() ?: return@mapNotNull null
+            val y = (map["y"] as? Number)?.toFloat() ?: return@mapNotNull null
+            BarPoint(
+                timeMs = t,
+                x = (0.5f + (x - 0.5f) * factor) * width,
+                y = y * height,
+            )
+        }.sortedBy { it.timeMs }
     }
 
     /** Converts a channel list of `{label, value}` maps into pairs. */
@@ -355,5 +387,101 @@ private class ProofOverlay(
             .setLineSpacing(0f, 1.05f)
             .setIncludePad(false)
             .build()
+    }
+}
+
+/** A tracked bar position, in video pixels. */
+private data class BarPoint(val timeMs: Long, val x: Float, val y: Float)
+
+/**
+ * Draws the bar path up to the current frame: a dashed vertical line through
+ * the starting point (a perfectly straight lift would follow it), the path so
+ * far, and the bar's current position.
+ *
+ * The path only changes when a new point comes into view. It is then drawn
+ * into the other of two bitmaps, so Media3 sees a new bitmap and uploads it,
+ * without allocating a full frame for every video frame.
+ */
+@UnstableApi
+private class BarPathOverlay(
+    private val width: Int,
+    private val height: Int,
+    private val points: List<BarPoint>,
+) : BitmapOverlay() {
+    private val buffers = arrayOf(
+        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888),
+        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888),
+    )
+    private var front = 0
+    private var drawnCount = -1
+
+    private val scale = max(0.6f, min(width, height) / 1080f)
+    private val accent = Color.rgb(0xE8, 0x47, 0x1C)
+
+    private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(150, 0, 0, 0)
+        style = Paint.Style.STROKE
+        strokeWidth = 11f * scale
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = accent
+        style = Paint.Style.STROKE
+        strokeWidth = 6f * scale
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val reference = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(150, 255, 255, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f * scale
+        pathEffect = DashPathEffect(floatArrayOf(14f * scale, 10f * scale), 0f)
+    }
+    private val dotFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val dotRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        style = Paint.Style.STROKE
+        strokeWidth = 3f * scale
+    }
+
+    override fun getBitmap(presentationTimeUs: Long): Bitmap {
+        val timeMs = presentationTimeUs / 1000L
+        var count = 0
+        while (count < points.size && points[count].timeMs <= timeMs) count++
+        if (count != drawnCount) {
+            front = 1 - front
+            draw(buffers[front], count)
+            drawnCount = count
+        }
+        return buffers[front]
+    }
+
+    private fun draw(bitmap: Bitmap, count: Int) {
+        bitmap.eraseColor(Color.TRANSPARENT)
+        if (count == 0) return
+        val canvas = Canvas(bitmap)
+        val start = points[0]
+        canvas.drawLine(start.x, 0f, start.x, height.toFloat(), reference)
+
+        // Gaps (the plate was hidden for a moment) are left open.
+        val path = Path()
+        for (i in 0 until count) {
+            val point = points[i]
+            if (i == 0 || point.timeMs - points[i - 1].timeMs > 300) {
+                path.moveTo(point.x, point.y)
+            } else {
+                path.lineTo(point.x, point.y)
+            }
+        }
+        canvas.drawPath(path, outline)
+        canvas.drawPath(path, line)
+
+        dotFill.color = Color.WHITE
+        canvas.drawCircle(start.x, start.y, 7f * scale, dotFill)
+        val last = points[count - 1]
+        dotFill.color = accent
+        canvas.drawCircle(last.x, last.y, 10f * scale, dotFill)
+        canvas.drawCircle(last.x, last.y, 10f * scale, dotRing)
     }
 }
