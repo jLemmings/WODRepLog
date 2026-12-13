@@ -1,0 +1,38 @@
+WODRepLog ist Workout-Timer, Videorekorder und Trainingstagebuch für Functional Fitness in einer App. Stell deinen Timer ein, film dein WOD mit eingeblendeter Uhr und behalte alle Ergebnisse und Lifts an einem Ort.
+
+TIMER FÜR JEDES WOD
+• AMRAP, EMOM, For Time und Tabata, alle frei einstellbar
+• Benchmark-Workouts sofort startklar: Fran, Grace, Cindy, Chelsea und Classic Tabata
+• Eigene Workouts als Vorlage speichern
+• Große, gut lesbare Uhr mit Start-Countdown, Pause und Fortsetzen
+• Ton- und Vibrationssignale: 3-2-1 vor jedem Phasenwechsel, Wechsel zwischen Arbeit und Pause, Halbzeit und Ende
+• Der Bildschirm bleibt an, solange der Timer läuft, und die Zeit bleibt auch bei viel Last auf dem Handy genau
+
+BEWEISVIDEOS MIT LIVE-OVERLAY
+• Nimm dein Workout auf, mit Timer, Athlet, Event und Workout-Namen direkt im Video
+• Ideal für Online-Qualifier, Wettkampf-Einreichungen und zum Prüfen deiner Bewegungsstandards
+• Runden zählen oder Ende tippen, während du filmst
+• Videos landen in deiner Galerie, und keine Aufnahme geht verloren: Wenn etwas schiefgeht, bleibt das Originalvideo erhalten
+
+WORKOUT-VERLAUF
+• Speichere nach jedem Workout dein Ergebnis: Zeit, Runden und Wiederholungen, dazu Notizen
+• Dein bestes Ergebnis pro Workout wird automatisch markiert
+• Nach Format filtern und Einträge jederzeit bearbeiten oder löschen
+
+QUALIFIER
+• Jeden Versuch beim Open, den Quarterfinals oder Online-Qualifiern festhalten
+• Divisionen Rx, Scaled und Foundations, Tiebreak-Zeiten und Leaderboard-Status
+• Deinen besten Versuch pro Workout auf einen Blick sehen
+
+KRAFTWERTE UND TOOLS
+• Lifts erfassen und PRs sowie den Verlauf deines geschätzten 1RM im Diagramm sehen
+• Prozenttabelle, Bestgewicht pro Wiederholungszahl und Scheibenrechner
+• Den Statistik-Tab in den Einstellungen einschalten
+
+PRIVATSPHÄRE INKLUSIVE
+• Kein Konto, keine Werbung, kein Tracking
+• Funktioniert komplett offline: Deine Daten bleiben auf deinem Handy
+• Sichern und Wiederherstellen per CSV-Export und -Import
+• Kilogramm oder Pfund, auf Deutsch oder Englisch
+
+Für alle, die trainieren, filmen und loggen wollen, ohne Umwege.

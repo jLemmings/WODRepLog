@@ -1,13 +1,14 @@
 name: Store Listing
 
 # Renders the store screenshots (phone, 7" and 10" tablet) and, with "upload"
-# ticked, replaces the app icon, feature graphic and screenshots on Google
-# Play. Only images that changed are uploaded. Play reviews listing changes
-# like a release.
+# ticked, updates the store listing on Google Play: app name and descriptions
+# from store/listing/<locale>/, plus the app icon, feature graphic and
+# screenshots. Only images that changed are uploaded. A language that has no
+# listing yet is created. Play reviews listing changes like a release.
 #
 # Needs the SERVICE_ACCOUNT_JSON secret (the same as Release and Publish). The
 # service account also needs the "Manage store presence" permission in Play
-# Console, and every locale below must exist as a store listing language.
+# Console.
 on:
   workflow_dispatch:
     inputs:
@@ -21,8 +22,9 @@ permissions:
 
 env:
   PACKAGE_NAME: ch.joshuahemmings.wodreplog
-  # Play store listing languages to fill. Screenshots are rendered for these.
-  LOCALES: en-US de-DE
+  # Play store listing languages. Each needs texts in store/listing/<locale>/.
+  # Screenshots are rendered for en-US and de-DE; other en-* use en-US's.
+  LOCALES: en-US en-GB de-DE
 
 jobs:
   store-listing:
@@ -43,13 +45,22 @@ jobs:
       - name: Render screenshots
         run: flutter test screenshots/
 
-      - name: Add icon and feature graphic
+      - name: Add texts, icon and feature graphic
         run: |
           for locale in $LOCALES; do
-            dir="distribution/metadata/$locale/images"
-            mkdir -p "$dir"
-            cp assets/AppIcons/playstore.png "$dir/icon.png"
-            cp assets/AppIcons/feature_graphic.png "$dir/featureGraphic.png"
+            out="distribution/metadata/$locale"
+            if [ ! -f "store/listing/$locale/title.txt" ]; then
+              echo "::error::store/listing/$locale/ is missing its texts."
+              exit 1
+            fi
+            mkdir -p "$out/images"
+            cp store/listing/$locale/*.txt "$out/"
+            # No screenshots rendered for this language: reuse en-US's.
+            if [ ! -d "$out/images/phoneScreenshots" ]; then
+              cp -r distribution/metadata/en-US/images/*Screenshots "$out/images/"
+            fi
+            cp assets/AppIcons/playstore.png "$out/images/icon.png"
+            cp assets/AppIcons/feature_graphic.png "$out/images/featureGraphic.png"
           done
           # Upload only the configured languages.
           for dir in distribution/metadata/*/; do
@@ -59,7 +70,7 @@ jobs:
               *) rm -rf "$dir" ;;
             esac
           done
-          find distribution/metadata -name '*.png' | sort
+          find distribution/metadata -type f | sort
 
       - name: Attach images to the run
         uses: actions/upload-artifact@v7
@@ -86,7 +97,7 @@ jobs:
         run: |
           key="$RUNNER_TEMP/play-service-account.json"
           printf '%s' "$SERVICE_ACCOUNT_JSON" > "$key"
-          # Images only: texts, changelogs and app bundles are left alone.
+          # Listing texts and images; changelogs and app bundles are left alone.
           # supply insists on finding a release on a track even for images, and
           # production has none yet, so point it at closed testing (where
           # Release and Publish uploads). The listing images apply app-wide.
@@ -97,7 +108,6 @@ jobs:
             track:alpha \
             skip_upload_apk:true \
             skip_upload_aab:true \
-            skip_upload_metadata:true \
             skip_upload_changelogs:true \
             sync_image_upload:true
           rm -f "$key"

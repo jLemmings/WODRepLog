@@ -1,0 +1,38 @@
+WODRepLog is a workout timer, proof-video recorder and training log for functional fitness. Set your timer, film your WOD with the clock burned into the video, and keep every score and lift in one place.
+
+TIMERS FOR EVERY WOD
+• AMRAP, EMOM, For Time and Tabata, each fully adjustable
+• Benchmark workouts ready to go: Fran, Grace, Cindy, Chelsea and Classic Tabata
+• Save your own workouts as presets
+• Big, readable clock with a start countdown, pause and resume
+• Audio and vibration cues: 3-2-1 before each phase, work and rest changes, halfway and finish
+• The screen stays on while the timer runs, and timing stays accurate even if the phone gets busy
+
+PROOF VIDEOS WITH LIVE OVERLAY
+• Record your workout with the timer, athlete, event and workout name burned into the video
+• Ideal for online qualifiers, competition submissions and checking your movement standards
+• Count rounds or tap finish while you record
+• Videos are saved to your gallery, and a recording is never lost: if something goes wrong, the original video is kept
+
+WORKOUT HISTORY
+• Save your score after every workout: time, rounds and reps, plus notes
+• Your best result for each workout is marked automatically
+• Filter by format and edit or delete entries at any time
+
+QUALIFIERS
+• Log every attempt at the Open, quarterfinals or online qualifiers
+• Rx, Scaled and Foundations divisions, tiebreak times and leaderboard status
+• See your best attempt per workout at a glance
+
+LIFT TRACKING AND STRENGTH TOOLS
+• Log your lifts and see your PBs and estimated 1RM progress on a chart
+• Percentage table, best weight per rep count and a plate calculator
+• Switch on the Stats tab in Settings
+
+PRIVATE BY DESIGN
+• No account, no ads, no tracking
+• Works fully offline: your data stays on your phone
+• Back up and restore with CSV export and import
+• Kilograms or pounds, in English or German
+
+Made for athletes who want to train, film and log without the faff.
