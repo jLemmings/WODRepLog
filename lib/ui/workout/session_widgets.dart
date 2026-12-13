@@ -8,9 +8,16 @@ import '../../theme.dart';
 /// The start countdown, or the running clock: a label, huge digits, a thin
 /// progress bar and a line of context underneath.
 class SessionDisplay extends StatelessWidget {
-  const SessionDisplay({super.key, required this.controller});
+  const SessionDisplay({
+    super.key,
+    required this.controller,
+    this.digitsHeight = 140,
+  });
 
   final WorkoutSessionController controller;
+
+  /// Height of the clock digits; they also shrink to fit the width.
+  final double digitsHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +30,11 @@ class SessionDisplay extends StatelessWidget {
         children: [
           Text(l10n.getReady.toUpperCase(), style: Chalk.label),
           const SizedBox(height: 4),
-          _BigDigits('${state.countdownRemaining}', color: Chalk.accent),
+          _BigDigits(
+            '${state.countdownRemaining}',
+            color: Chalk.accent,
+            height: digitsHeight,
+          ),
         ],
       );
     }
@@ -85,7 +96,10 @@ class SessionDisplay extends StatelessWidget {
           style: Chalk.label.copyWith(color: labelColor),
         ),
         const SizedBox(height: 4),
-        _BigDigits(formatSeconds(controller.displaySeconds)),
+        _BigDigits(
+          formatSeconds(controller.displaySeconds),
+          height: digitsHeight,
+        ),
         const SizedBox(height: 16),
         ClipRect(
           child: LinearProgressIndicator(
@@ -108,22 +122,27 @@ class SessionDisplay extends StatelessWidget {
 }
 
 class _BigDigits extends StatelessWidget {
-  const _BigDigits(this.text, {this.color = Chalk.ink});
+  const _BigDigits(this.text, {this.color = Chalk.ink, this.height = 140});
 
   final String text;
   final Color color;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 140,
+      height: height,
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.bottomLeft,
         child: Text(
           text,
           maxLines: 1,
-          style: Chalk.numerals(150, color: color).copyWith(letterSpacing: -1),
+          // Drawn large and scaled down, so it stays sharp at any height.
+          style: Chalk.numerals(
+            height * 1.07,
+            color: color,
+          ).copyWith(letterSpacing: -1),
         ),
       ),
     );

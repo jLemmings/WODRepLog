@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_scope.dart';
@@ -119,7 +117,7 @@ class _StatsTabState extends State<StatsTab> {
             selectedLift: selected,
             onSelected: (lift) => setState(() => _selectedLift = lift),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           _PrBlock(
             best: stats.bestEntryFor(selected),
             unit: unit,
@@ -261,38 +259,32 @@ class _LiftSelectorState extends State<_LiftSelector> {
             child: Text(l10n.noMatchingLifts, style: Chalk.caption),
           )
         else
+          // One row of chips instead of a list: keeps the PR and the chart
+          // on the first screen. Scrolls sideways when there are many lifts.
           SizedBox(
-            height: math.min(208, filtered.length * 52.0),
-            child: ListView.builder(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
               padding: EdgeInsets.zero,
               itemCount: filtered.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final lift = filtered[index];
                 final isSelected = lift == widget.selectedLift;
-                return LogRow(
-                  minHeight: 52,
-                  onTap: () {
+                return ChoiceChip(
+                  label: Text(lift),
+                  selected: isSelected,
+                  showCheckmark: false,
+                  onSelected: (_) {
                     widget.onSelected(lift);
                     FocusScope.of(context).unfocus();
                   },
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          lift,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: isSelected ? Chalk.ink : Chalk.muted,
-                          ),
-                        ),
-                      ),
-                      if (isSelected)
-                        const Icon(Icons.check_rounded, color: Chalk.accent),
-                    ],
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: isSelected ? Chalk.paper : Chalk.ink,
+                  ),
+                  side: BorderSide(
+                    color: isSelected ? Chalk.ink : Chalk.line,
                   ),
                 );
               },

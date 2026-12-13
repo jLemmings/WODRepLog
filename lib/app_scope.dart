@@ -1,6 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'application/workout_session_controller.dart';
 import 'data/repositories.dart';
 import 'data/settings_controller.dart';
 import 'services/audio_cues.dart';
@@ -21,6 +22,7 @@ class AppDependencies {
     this.cuePlayer = const CuePlayer(NativeBeepService()),
     this.wakelock = const WakelockService(),
     this.appInfo = const AppInfoService(),
+    this.sessionClock,
   });
 
   final SettingsController settings;
@@ -33,6 +35,10 @@ class AppDependencies {
   final CuePlayer cuePlayer;
   final WakelockService wakelock;
   final AppInfoService appInfo;
+
+  /// Time source for workout sessions. Null uses a real stopwatch; tests and
+  /// the store screenshots pass a fixed clock.
+  final SessionClock Function()? sessionClock;
 }
 
 class AppScope extends InheritedWidget {

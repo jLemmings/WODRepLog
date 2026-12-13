@@ -186,6 +186,7 @@ class _RecorderScreenState extends State<RecorderScreen>
     final session = WorkoutSessionController(
       configuration: widget.setup.configuration,
       countdownSeconds: widget.setup.countdownSeconds,
+      clock: _deps.sessionClock?.call(),
       onCue: (cue) => unawaited(cuePlayer.play(cue)),
     );
     _session?.dispose();

@@ -1,0 +1,99 @@
+name: Store Listing
+
+# Renders the store screenshots (phone, 7" and 10" tablet) and, with "upload"
+# ticked, replaces the app icon, feature graphic and screenshots on Google
+# Play. Only images that changed are uploaded. Play reviews listing changes
+# like a release.
+#
+# Needs the SERVICE_ACCOUNT_JSON secret (the same as Release and Publish). The
+# service account also needs the "Manage store presence" permission in Play
+# Console, and every locale below must exist as a store listing language.
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to Google Play (off: only render and attach the images)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_NAME: ch.joshuahemmings.wodreplog
+  # Play store listing languages to fill. Screenshots are rendered for these.
+  LOCALES: en-US de-DE
+
+jobs:
+  store-listing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Render screenshots
+        run: flutter test screenshots/
+
+      - name: Add icon and feature graphic
+        run: |
+          for locale in $LOCALES; do
+            dir="distribution/metadata/$locale/images"
+            mkdir -p "$dir"
+            cp assets/AppIcons/playstore.png "$dir/icon.png"
+            cp assets/AppIcons/feature_graphic.png "$dir/featureGraphic.png"
+          done
+          # Upload only the configured languages.
+          for dir in distribution/metadata/*/; do
+            locale=$(basename "$dir")
+            case " $LOCALES " in
+              *" $locale "*) ;;
+              *) rm -rf "$dir" ;;
+            esac
+          done
+          find distribution/metadata -name '*.png' | sort
+
+      - name: Attach images to the run
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-listing
+          path: distribution/metadata/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Install Ruby
+        if: ${{ inputs.upload }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install fastlane
+        if: ${{ inputs.upload }}
+        run: gem install fastlane --no-document
+
+      - name: Upload to Google Play
+        if: ${{ inputs.upload }}
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+        run: |
+          key="$RUNNER_TEMP/play-service-account.json"
+          printf '%s' "$SERVICE_ACCOUNT_JSON" > "$key"
+          # Images only: texts, changelogs and app bundles are left alone.
+          fastlane run supply \
+            package_name:"$PACKAGE_NAME" \
+            json_key:"$key" \
+            metadata_path:distribution/metadata \
+            skip_upload_apk:true \
+            skip_upload_aab:true \
+            skip_upload_metadata:true \
+            skip_upload_changelogs:true \
+            sync_image_upload:true
+          rm -f "$key"
