@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/jLemmings/WODRepLog/compare/v0.2.1...v0.2.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency file_picker to v13.6.3 ([#138](https://github.com/jLemmings/WODRepLog/issues/138)) ([753fc68](https://github.com/jLemmings/WODRepLog/commit/753fc68082d6d0518c5922767a85659bcb1c4f97))
+
 ## [0.2.1](https://github.com/jLemmings/WODRepLog/compare/v0.2.0...v0.2.1) (2026-12-13)
 
 
