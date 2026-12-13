@@ -105,25 +105,68 @@ jobs:
           echo "VERSION_CODE=${{ steps.version.outputs.version_code }}" >> "$GITHUB_ENV"
           echo "RELEASE_VERSION=${{ steps.version.outputs.base_version }}" >> "$GITHUB_ENV"
 
-      - name: Build release app bundle
+      - name: Prepare upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_FILE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || \
+             [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::ANDROID_KEYSTORE_FILE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_SIGNING_KEY_ALIAS and ANDROID_SIGNING_KEY_PASSWORD must all be set."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/upload.keystore"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          # android/app/build.gradle signs the release build from these.
+          {
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed release app bundle
         run: flutter build appbundle --release
 
-      - name: Sign App Bundle
-        uses: r0adkll/sign-android-release@v1
-        id: sign_app
-        with:
-          releaseDirectory: build/app/outputs/bundle/release/
-          signingKeyBase64: ${{ secrets.ANDROID_KEYSTORE_FILE_BASE64 }}
-          alias: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          keyPassword: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+      - name: Verify app bundle is signed
+        run: |
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          if ! jarsigner -verify "$AAB" | grep -q "jar verified"; then
+            echo "::error::$AAB is not signed with the upload key."
+            exit 1
+          fi
 
-      - name: Upload to Play Store (Internal Testing)
+      - name: Write release notes from CHANGELOG
+        run: |
+          mkdir -p distribution/whatsnew
+          # Take this version's CHANGELOG section, drop links and commit hashes,
+          # and keep it under Play's 500-character limit.
+          awk -v ver="$RELEASE_VERSION" '
+            $0 ~ "^## \\[" ver "\\]" { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md \
+            | sed -E 's/ \(\[[^]]*\]\([^)]*\)\)//g; s/^### (.*)$/\1:/; s/^\* /- /' \
+            | grep -v '^[[:space:]]*$' \
+            | head -c 500 > distribution/whatsnew/whatsnew-en-US
+          if [ ! -s distribution/whatsnew/whatsnew-en-US ]; then
+            echo "Bug fixes and improvements." > distribution/whatsnew/whatsnew-en-US
+          fi
+          cat distribution/whatsnew/whatsnew-en-US
+
+      - name: Upload to Play Store (Closed testing)
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
           packageName: ch.joshuahemmings.wodreplog
-          releaseFiles: ${{ steps.sign_app.outputs.signedReleaseFile }}
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
           releaseName: ${{ env.VERSION_NAME }}
           mappingFile: build/app/outputs/mapping/release/mapping.txt
+          whatsNewDirectory: distribution/whatsnew
           track: alpha
+          # Set the repository variable PLAY_RELEASE_STATUS to "draft" while
+          # the app has never been published on Play (the API refuses anything
+          # else then). Leave it unset afterwards so releases go out directly.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
