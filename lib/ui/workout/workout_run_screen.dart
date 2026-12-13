@@ -42,6 +42,7 @@ class _WorkoutRunScreenState extends State<WorkoutRunScreen>
     _controller = WorkoutSessionController(
       configuration: widget.setup.configuration,
       countdownSeconds: widget.setup.countdownSeconds,
+      clock: _deps.sessionClock?.call(),
       onCue: (cue) => unawaited(cuePlayer.play(cue)),
     )..start();
     unawaited(_deps.wakelock.enable());
@@ -158,15 +159,32 @@ class _WorkoutRunScreenState extends State<WorkoutRunScreen>
               builder: (context, _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // The clock is centered in the free space and grows with
+                  // it (tablets); the score controls sit just above Pause and
+                  // End, within thumb reach. Scrolls when there is no room.
                   Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 24),
-                          SessionDisplay(controller: controller),
-                          const SizedBox(height: 32),
-                          ScoreControls(controller: controller),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => CustomScrollView(
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: Center(
+                                    child: SessionDisplay(
+                                      controller: controller,
+                                      digitsHeight: (constraints.maxHeight * 0.3)
+                                          .clamp(140.0, 320.0),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 32),
+                                ScoreControls(controller: controller),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),

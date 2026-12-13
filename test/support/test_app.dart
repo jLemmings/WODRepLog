@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:wodreplog/app.dart';
 import 'package:wodreplog/app_scope.dart';
+import 'package:wodreplog/application/workout_session_controller.dart';
 import 'package:wodreplog/data/repositories.dart';
 import 'package:wodreplog/data/settings_controller.dart';
 import 'package:wodreplog/domain/timer_cues.dart';
@@ -93,6 +94,7 @@ class TestApp {
       QualifierRepository qualifiers,
     )?
     dataTransfer,
+    SessionClock Function()? sessionClock,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final preferences = await SharedPreferences.getInstance();
@@ -125,6 +127,7 @@ class TestApp {
       cuePlayer: cues,
       wakelock: wakelock,
       appInfo: FakeAppInfo(version),
+      sessionClock: sessionClock,
     );
     return TestApp._(db, deps, cues, wakelock);
   }
@@ -146,6 +149,7 @@ Future<TestApp> createTestApp(
     QualifierRepository qualifiers,
   )?
   dataTransfer,
+  SessionClock Function()? sessionClock,
   Future<void> Function(TestApp app)? seed,
 }) async {
   final app = await tester.runAsync(() async {
@@ -156,6 +160,7 @@ Future<TestApp> createTestApp(
       recordingProcessor: recordingProcessor,
       exportDirectory: exportDirectory,
       dataTransfer: dataTransfer,
+      sessionClock: sessionClock,
     );
     await seed?.call(app);
     return app;
