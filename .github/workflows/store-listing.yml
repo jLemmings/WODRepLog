@@ -87,10 +87,14 @@ jobs:
           key="$RUNNER_TEMP/play-service-account.json"
           printf '%s' "$SERVICE_ACCOUNT_JSON" > "$key"
           # Images only: texts, changelogs and app bundles are left alone.
+          # supply insists on finding a release on a track even for images, and
+          # production has none yet, so point it at closed testing (where
+          # Release and Publish uploads). The listing images apply app-wide.
           fastlane run supply \
             package_name:"$PACKAGE_NAME" \
             json_key:"$key" \
             metadata_path:distribution/metadata \
+            track:alpha \
             skip_upload_apk:true \
             skip_upload_aab:true \
             skip_upload_metadata:true \
