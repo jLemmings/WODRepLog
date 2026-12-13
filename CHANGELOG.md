@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/jLemmings/WODRepLog/compare/v0.2.0...v0.2.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* add tests ([8d85fef](https://github.com/jLemmings/WODRepLog/commit/8d85fefe5899e7d06e5f51eaf90afaed44950163))
+
 ## [0.2.0](https://github.com/jLemmings/WODRepLog/compare/v0.1.5...v0.2.0) (2026-12-12)
 
 
