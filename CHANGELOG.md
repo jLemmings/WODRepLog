@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jLemmings/WODRepLog/compare/v0.2.2...v0.3.0) (2026-12-14)
+
+
+### Features
+
+* add bar path ([#155](https://github.com/jLemmings/WODRepLog/issues/155)) ([4980b78](https://github.com/jLemmings/WODRepLog/commit/4980b786435ad6a4ba851aa4b1564cd8dba284c5))
+
 ## [0.2.2](https://github.com/jLemmings/WODRepLog/compare/v0.2.1...v0.2.2) (2026-12-13)
 
 
