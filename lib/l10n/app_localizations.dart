@@ -1348,6 +1348,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log Open and qualifier attempts with division and leaderboard status.'**
   String get showQualifiersSubtitle;
+
+  /// No description provided for @barPathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar path'**
+  String get barPathTitle;
+
+  /// No description provided for @barPathDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Film a lift from the side and see how straight the bar moved'**
+  String get barPathDescription;
+
+  /// No description provided for @barPathSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Film from the side with the whole plate in view'**
+  String get barPathSearching;
+
+  /// No description provided for @barPathFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate found. Wrong one? Tap the right plate.'**
+  String get barPathFound;
+
+  /// No description provided for @barPathLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate lost. Keep it in view.'**
+  String get barPathLost;
+
+  /// No description provided for @barPathProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing the bar path…'**
+  String get barPathProcessing;
+
+  /// No description provided for @barPathHorizontalRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal range'**
+  String get barPathHorizontalRange;
+
+  /// No description provided for @barPathMaxLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Max left'**
+  String get barPathMaxLeft;
+
+  /// No description provided for @barPathMaxRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Max right'**
+  String get barPathMaxRight;
+
+  /// No description provided for @barPathVerticalTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical travel'**
+  String get barPathVerticalTravel;
+
+  /// No description provided for @barPathPeakSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak bar speed'**
+  String get barPathPeakSpeed;
+
+  /// No description provided for @barPathNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No plate was tracked in this video. Film from the side with the whole plate in view.'**
+  String get barPathNoData;
+
+  /// No description provided for @barPathPlateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured against a standard 45 cm plate.'**
+  String get barPathPlateNote;
+
+  /// No description provided for @barPathFilmAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Film again'**
+  String get barPathFilmAgain;
 }
 
 class _AppLocalizationsDelegate

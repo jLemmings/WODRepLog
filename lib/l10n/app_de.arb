@@ -208,5 +208,19 @@
   "recordAttempt": "Versuch aufnehmen",
   "attemptSaved": "Versuch gespeichert",
   "timerFormat": "Timer",
-  "showQualifiersSubtitle": "Open- und Qualifikationsversuche mit Division und Leaderboard-Status erfassen."
+  "showQualifiersSubtitle": "Open- und Qualifikationsversuche mit Division und Leaderboard-Status erfassen.",
+  "barPathTitle": "Stangenweg",
+  "barPathDescription": "Filme einen Lift von der Seite und sieh, wie gerade die Stange lief",
+  "barPathSearching": "Filme von der Seite, die ganze Hantelscheibe im Bild",
+  "barPathFound": "Scheibe erkannt. Falsche? Tippe auf die richtige.",
+  "barPathLost": "Scheibe verloren. Halte sie im Bild.",
+  "barPathProcessing": "Stangenweg wird gezeichnet…",
+  "barPathHorizontalRange": "Horizontale Spanne",
+  "barPathMaxLeft": "Max. links",
+  "barPathMaxRight": "Max. rechts",
+  "barPathVerticalTravel": "Vertikaler Weg",
+  "barPathPeakSpeed": "Max. Stangentempo",
+  "barPathNoData": "In diesem Video wurde keine Scheibe verfolgt. Filme von der Seite mit der ganzen Scheibe im Bild.",
+  "barPathPlateNote": "Gemessen an einer 45-cm-Standardscheibe.",
+  "barPathFilmAgain": "Nochmal filmen"
 }

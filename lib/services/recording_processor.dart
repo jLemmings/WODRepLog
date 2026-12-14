@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import '../domain/bar_path.dart';
 import '../domain/overlay_lines.dart';
 import 'platform_services.dart';
 
@@ -14,6 +15,8 @@ class VideoOverlayRequest {
     required this.outputPath,
     required this.metadataLines,
     required this.timerFrames,
+    this.barPath = const [],
+    this.barPathAspect = 1,
   });
 
   final String inputPath;
@@ -25,8 +28,16 @@ class VideoOverlayRequest {
   /// Timer lines for each second of video; index = second.
   final List<List<OverlayLine>> timerFrames;
 
+  /// Tracked bar positions, drawn as a growing line. Coordinates refer to an
+  /// upright frame of [barPathAspect] (width / height); the renderer maps
+  /// them onto the video.
+  final List<BarPathPoint> barPath;
+  final double barPathAspect;
+
   bool get hasContent =>
-      metadataLines.isNotEmpty || timerFrames.any((frame) => frame.isNotEmpty);
+      metadataLines.isNotEmpty ||
+      timerFrames.any((frame) => frame.isNotEmpty) ||
+      barPath.isNotEmpty;
 
   Map<String, Object?> toChannelArguments() => {
     'inputPath': inputPath,
@@ -36,6 +47,10 @@ class VideoOverlayRequest {
       for (final frame in timerFrames)
         frame.map((line) => line.toJson()).toList(),
     ],
+    if (barPath.isNotEmpty) ...{
+      'barPath': [for (final point in barPath) point.toJson()],
+      'barPathAspect': barPathAspect,
+    },
   };
 }
 
@@ -74,13 +89,22 @@ enum RecordingOutcomeKind {
 }
 
 class RecordingOutcome {
-  const RecordingOutcome(this.kind, {this.localPath, this.error});
+  const RecordingOutcome(
+    this.kind, {
+    this.localPath,
+    this.error,
+    this.videoPath,
+  });
 
   final RecordingOutcomeKind kind;
 
   /// Where the video is kept when it could not be saved to the gallery.
   final String? localPath;
   final Object? error;
+
+  /// The finished video in app storage, when the caller asked to keep it
+  /// (for example to play it back). The caller deletes it when done.
+  final String? videoPath;
 
   bool get isInGallery => kind != RecordingOutcomeKind.keptLocally;
 }
@@ -103,6 +127,7 @@ class RecordingProcessor {
     required String recordedPath,
     required VideoOverlayRequest Function(String inputPath, String outputPath)
     buildRequest,
+    bool keepVideo = false,
   }) async {
     final directory = await recordingsDirectory();
     await directory.create(recursive: true);
@@ -141,6 +166,10 @@ class RecordingProcessor {
       );
     }
 
+    if (keepVideo) {
+      if (toSave != rawPath) await _deleteQuietly(rawPath);
+      return RecordingOutcome(kind, error: overlayError, videoPath: toSave);
+    }
     await _deleteQuietly(rawPath);
     if (toSave != rawPath) await _deleteQuietly(toSave);
     return RecordingOutcome(kind, error: overlayError);

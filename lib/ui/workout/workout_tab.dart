@@ -5,6 +5,7 @@ import '../../domain/workout_models.dart';
 import '../../domain/workout_timer.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme.dart';
+import '../barpath/bar_path_screen.dart';
 import '../common/widgets.dart';
 import 'workout_labels.dart';
 import 'workout_setup_screen.dart';
@@ -92,6 +93,15 @@ class WorkoutTab extends StatelessWidget {
                       summary: describeConfiguration(l10n, _defaults[type]!),
                       onTap: () => _open(context, _defaults[type]!),
                     ),
+                  _BarPathRow(
+                    title: l10n.barPathTitle,
+                    description: l10n.barPathDescription,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => const BarPathScreen(),
+                      ),
+                    ),
+                  ),
                   if (presets.isNotEmpty) ...[
                     const SizedBox(height: 32),
                     PanelTitle(l10n.myWorkouts),
@@ -215,6 +225,45 @@ class _FormatRow extends StatelessWidget {
               ).copyWith(fontWeight: FontWeight.w600),
             ),
           ),
+          const SizedBox(width: 10),
+          const Icon(Icons.arrow_forward_rounded, color: Chalk.accent),
+        ],
+      ),
+    );
+  }
+}
+
+/// Opens the bar path camera; styled like the timer formats above it.
+class _BarPathRow extends StatelessWidget {
+  const _BarPathRow({
+    required this.title,
+    required this.description,
+    required this.onTap,
+  });
+
+  final String title;
+  final String description;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return LogRow(
+      onTap: onTap,
+      minHeight: 80,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title.toUpperCase(), style: Chalk.headline(34)),
+                const SizedBox(height: 4),
+                Text(description, style: Chalk.caption),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Icon(Icons.timeline_rounded, color: Chalk.muted),
           const SizedBox(width: 10),
           const Icon(Icons.arrow_forward_rounded, color: Chalk.accent),
         ],
