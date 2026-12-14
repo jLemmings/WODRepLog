@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/jLemmings/WODRepLog/compare/v0.3.0...v0.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency material_ui to v1.14.0 ([#157](https://github.com/jLemmings/WODRepLog/issues/157)) ([0a526bc](https://github.com/jLemmings/WODRepLog/commit/0a526bc6b8c2eb0ce19f9e6739284fe59b11cdb4))
+
 ## [0.3.0](https://github.com/jLemmings/WODRepLog/compare/v0.2.2...v0.3.0) (2026-12-14)
 
 
