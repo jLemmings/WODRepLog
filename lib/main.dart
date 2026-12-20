@@ -42,6 +42,11 @@ Future<void> main() async {
         cameras: cameras,
         recordingProcessor: RecordingProcessor(
           recordingsDirectory: () => appDirectory('recordings'),
+          // Shared videos live in the cache: Android's file provider serves
+          // it to YouTube, and the system may clear it when space runs low.
+          sharedDirectory: () async => Directory(
+            p.join((await getTemporaryDirectory()).path, 'shared_videos'),
+          ),
         ),
         dataTransfer: DataTransferService(
           lifts: lifts,

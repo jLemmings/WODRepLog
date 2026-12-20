@@ -759,4 +759,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get barPathFilmAgain => 'Nochmal filmen';
+
+  @override
+  String get youtubeUploadTitle => 'Auf YouTube hochladen';
+
+  @override
+  String get youtubeUploadBody =>
+      'Teile diese Aufnahme mit der YouTube-App. Titel und Sichtbarkeit legst du dort fest.';
+
+  @override
+  String get youtubeWithOverlay => 'Mit Overlay';
+
+  @override
+  String get youtubeWithoutOverlay => 'Ohne Overlay';
+
+  @override
+  String get youtubeUploadVideo => 'Video hochladen';
+
+  @override
+  String get notNow => 'Nicht jetzt';
+
+  @override
+  String youtubeShareFailed(String error) {
+    return 'YouTube konnte nicht geöffnet werden: $error';
+  }
 }

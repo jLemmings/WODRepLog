@@ -54,6 +54,7 @@ void main() {
   late FakeCameraPlatform camera;
   late FakeOverlayService overlay;
   late FakeGalleryService gallery;
+  late FakeVideoShare share;
   late CameraPlatform originalPlatform;
 
   setUpAll(() => originalPlatform = CameraPlatform.instance);
@@ -64,6 +65,7 @@ void main() {
     CameraPlatform.instance = camera;
     overlay = FakeOverlayService();
     gallery = FakeGalleryService();
+    share = FakeVideoShare();
   });
 
   tearDown(() {
@@ -99,6 +101,7 @@ void main() {
         overlayService: overlay,
         galleryService: gallery,
       ),
+      videoShare: share,
     );
     await pumpScreen(
       tester,
@@ -454,6 +457,152 @@ void main() {
       expect(find.text('Save result'), findsNothing);
       expect(await tester.runAsync(app.workouts.results), isEmpty);
       expect(find.text('START'), findsOneWidget);
+    });
+  });
+  group('YouTube upload', () {
+    Directory out() => Directory(p.join(temp.path, 'out'));
+    Directory sharedDir() =>
+        Directory(p.join(out().path, RecordingProcessor.sharedFolderName));
+
+    /// Videos still waiting in the recordings folder (not handed over).
+    List<String> keptVideos() => out()
+        .listSync()
+        .whereType<File>()
+        .map((file) => p.basename(file.path))
+        .toList();
+
+    /// Records a take and saves its result, up to the YouTube offer.
+    Future<void> recordAndSave(WidgetTester tester) async {
+      await tester.tap(find.text('START'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('STOP'));
+      await pumpUntil(tester, find.text('Save result'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Save'));
+      await pumpUntil(tester, find.text('Upload to YouTube'));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Future<void> choose(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label));
+      for (var i = 0; i < 30; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('offers both versions after the result is saved', (
+      tester,
+    ) async {
+      final app = await open(tester, setup());
+      await recordAndSave(tester);
+
+      expect(await tester.runAsync(app.workouts.results), hasLength(1));
+      expect(find.text('With overlay'), findsOneWidget);
+      expect(find.text('Without overlay'), findsOneWidget);
+      expect(find.text('Not now'), findsOneWidget);
+      expect(keptVideos(), hasLength(2));
+    });
+
+    testWidgets('uploads the overlay version', (tester) async {
+      await open(tester, setup());
+      await recordAndSave(tester);
+      await choose(tester, 'With overlay');
+
+      final shared = share.shared.single;
+      expect(shared.title, 'Cindy');
+      expect(p.dirname(shared.path), sharedDir().path);
+      expect(File(shared.path).readAsStringSync(), 'proof');
+      expect(keptVideos(), isEmpty, reason: 'the original is deleted');
+      expect(find.text('Upload to YouTube'), findsNothing);
+    });
+
+    testWidgets('uploads the original without overlay', (tester) async {
+      await open(tester, setup());
+      await recordAndSave(tester);
+      await choose(tester, 'Without overlay');
+
+      final shared = share.shared.single;
+      expect(p.dirname(shared.path), sharedDir().path);
+      expect(File(shared.path).readAsStringSync(), 'video 1');
+      expect(keptVideos(), isEmpty, reason: 'the overlay copy is deleted');
+    });
+
+    testWidgets('not now deletes the kept videos', (tester) async {
+      await open(tester, setup());
+      await recordAndSave(tester);
+      await choose(tester, 'Not now');
+
+      expect(share.shared, isEmpty);
+      expect(keptVideos(), isEmpty);
+      expect(sharedDir().existsSync(), isFalse);
+    });
+
+    testWidgets('without an overlay there is a single upload button', (
+      tester,
+    ) async {
+      overlay = FakeOverlayService(fail: true);
+      await open(tester, setup());
+      await recordAndSave(tester);
+
+      expect(find.text('With overlay'), findsNothing);
+      expect(find.text('Without overlay'), findsNothing);
+      await choose(tester, 'Upload video');
+      expect(File(share.shared.single.path).readAsStringSync(), 'video 1');
+      expect(keptVideos(), isEmpty);
+    });
+
+    testWidgets('no offer when the video only stayed in app storage', (
+      tester,
+    ) async {
+      gallery = FakeGalleryService(fail: true);
+      await open(tester, setup());
+      await tester.tap(find.text('START'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('STOP'));
+      await pumpUntil(tester, find.text('Save result'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Save'));
+      await pumpUntil(tester, find.text('Result saved'));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Upload to YouTube'), findsNothing);
+      // The kept copy is the user's only video: it stays where we said.
+      expect(keptVideos(), hasLength(1));
+    });
+
+    testWidgets('a failed share says so', (tester) async {
+      share.error = Exception('no app');
+      await open(tester, setup());
+      await recordAndSave(tester);
+      await choose(tester, 'With overlay');
+
+      expect(find.textContaining('Could not open YouTube'), findsOneWidget);
+    });
+
+    testWidgets('a recording without a timer is offered too', (tester) async {
+      await open(
+        tester,
+        const SessionSetup(
+          name: 'Skill work',
+          configuration: null,
+          countdownSeconds: 0,
+          athleteName: 'Sam',
+        ),
+      );
+      await tester.tap(find.text('START'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('STOP'));
+      await pumpUntil(tester, find.text('Upload to YouTube'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await choose(tester, 'With overlay');
+
+      expect(share.shared.single.title, 'Skill work');
     });
   });
 }
