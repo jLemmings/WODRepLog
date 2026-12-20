@@ -17,6 +17,12 @@
       "semanticCommitType": "fix"
     },
     {
+      "description": "The Dart SDK ships with Flutter: it follows the Flutter version instead of standalone Dart releases, which Flutter may not bundle yet.",
+      "matchManagers": ["pub"],
+      "matchPackageNames": ["dart"],
+      "enabled": false
+    },
+    {
       "matchManagers": ["gradle", "gradle-wrapper"],
       "groupName": "Android build dependencies",
       "labels": ["dependencies", "android"],
