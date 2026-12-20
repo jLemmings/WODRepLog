@@ -131,6 +131,152 @@ void main() {
     expect(await leftovers(), [p.basename(outcome.localPath!)]);
   });
 
+  group('kept videos', () {
+    test('keepOriginal keeps both versions for the caller', () async {
+      final outcome =
+          await processor(FakeOverlayService(), FakeGalleryService()).process(
+            recordedPath: recordedPath,
+            buildRequest: withOverlay,
+            keepVideo: true,
+            keepOriginal: true,
+          );
+      expect(outcome.kind, RecordingOutcomeKind.savedWithOverlay);
+      expect(await File(outcome.videoPath!).readAsString(), 'proof');
+      expect(await File(outcome.originalPath!).readAsString(), 'raw');
+      expect(await leftovers(), hasLength(2));
+    });
+
+    test('keepVideo alone drops the original', () async {
+      final outcome =
+          await processor(FakeOverlayService(), FakeGalleryService()).process(
+            recordedPath: recordedPath,
+            buildRequest: withOverlay,
+            keepVideo: true,
+          );
+      expect(outcome.originalPath, isNull);
+      expect(await leftovers(), [p.basename(outcome.videoPath!)]);
+    });
+
+    test('without an overlay there is only one version', () async {
+      final outcome =
+          await processor(FakeOverlayService(), FakeGalleryService()).process(
+            recordedPath: recordedPath,
+            buildRequest: withoutOverlay,
+            keepVideo: true,
+            keepOriginal: true,
+          );
+      expect(outcome.originalPath, isNull);
+      expect(await File(outcome.videoPath!).readAsString(), 'raw');
+    });
+
+    test('a failed overlay keeps only the original', () async {
+      final outcome =
+          await processor(
+            FakeOverlayService(fail: true),
+            FakeGalleryService(),
+          ).process(
+            recordedPath: recordedPath,
+            buildRequest: withOverlay,
+            keepVideo: true,
+            keepOriginal: true,
+          );
+      expect(outcome.kind, RecordingOutcomeKind.savedWithoutOverlay);
+      expect(outcome.originalPath, isNull);
+      expect(await File(outcome.videoPath!).readAsString(), 'raw');
+      expect(await leftovers(), [p.basename(outcome.videoPath!)]);
+    });
+
+    test('a failed gallery save keeps nothing extra', () async {
+      final outcome =
+          await processor(
+            FakeOverlayService(),
+            FakeGalleryService(fail: true),
+          ).process(
+            recordedPath: recordedPath,
+            buildRequest: withOverlay,
+            keepVideo: true,
+            keepOriginal: true,
+          );
+      expect(outcome.kind, RecordingOutcomeKind.keptLocally);
+      expect(outcome.videoPath, isNull);
+      expect(outcome.originalPath, isNull);
+    });
+
+    test('discard deletes a kept video', () async {
+      final proc = processor(FakeOverlayService(), FakeGalleryService());
+      final outcome = await proc.process(
+        recordedPath: recordedPath,
+        buildRequest: withOverlay,
+        keepVideo: true,
+        keepOriginal: true,
+      );
+      await proc.discard(outcome.videoPath!);
+      await proc.discard(outcome.originalPath!);
+      await proc.discard(outcome.originalPath!); // Already gone: no error.
+      expect(await leftovers(), isEmpty);
+    });
+  });
+
+  group('sharing', () {
+    test('keepForSharing moves the video to the shared folder', () async {
+      final proc = processor(FakeOverlayService(), FakeGalleryService());
+      final outcome = await proc.process(
+        recordedPath: recordedPath,
+        buildRequest: withOverlay,
+        keepVideo: true,
+      );
+      final shared = await proc.keepForSharing(outcome.videoPath!);
+      expect(
+        p.dirname(shared),
+        p.join(recordings.path, RecordingProcessor.sharedFolderName),
+      );
+      expect(await File(shared).readAsString(), 'proof');
+      expect(File(outcome.videoPath!).existsSync(), isFalse);
+    });
+
+    test('uses a custom shared directory', () async {
+      final sharedDir = Directory(p.join(temp.path, 'cache', 'shared'));
+      final proc = RecordingProcessor(
+        recordingsDirectory: () async => recordings,
+        sharedDirectory: () async => sharedDir,
+        overlayService: FakeOverlayService(),
+        galleryService: FakeGalleryService(),
+      );
+      final outcome = await proc.process(
+        recordedPath: recordedPath,
+        buildRequest: withOverlay,
+        keepVideo: true,
+      );
+      final shared = await proc.keepForSharing(outcome.videoPath!);
+      expect(p.dirname(shared), sharedDir.path);
+      expect(await leftovers(), isEmpty);
+    });
+
+    test('the next recording clears shared videos older than a day', () async {
+      final sharedDir = Directory(
+        p.join(recordings.path, RecordingProcessor.sharedFolderName),
+      );
+      await sharedDir.create(recursive: true);
+      final old = File(p.join(sharedDir.path, 'old.mp4'));
+      final fresh = File(p.join(sharedDir.path, 'fresh.mp4'));
+      await old.writeAsString('old');
+      await fresh.writeAsString('fresh');
+      await old.setLastModified(
+        DateTime.now().subtract(
+          RecordingProcessor.sharedRetention + const Duration(hours: 1),
+        ),
+      );
+
+      await processor(
+        FakeOverlayService(),
+        FakeGalleryService(),
+      ).process(recordedPath: recordedPath, buildRequest: withOverlay);
+
+      expect(old.existsSync(), isFalse);
+      expect(fresh.existsSync(), isTrue);
+    });
+  });
+
   test('channel arguments are plain maps and lists', () {
     final request = VideoOverlayRequest(
       inputPath: 'in.mp4',

@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/recording_processor.dart';
 import '../../theme.dart';
 import '../common/widgets.dart';
+import '../workout/youtube_upload_sheet.dart';
 import 'bar_path_painter.dart';
 
 /// Plays the lift back with its bar path and shows how straight it was.
@@ -28,6 +29,12 @@ class BarPathResultScreen extends StatefulWidget {
 
 class _BarPathResultScreenState extends State<BarPathResultScreen> {
   VideoPlayerController? _video;
+  bool _sharing = false;
+
+  /// YouTube is offered for videos the gallery has; the kept copies are
+  /// what gets uploaded.
+  bool get _canUpload =>
+      widget.outcome.isInGallery && widget.outcome.videoPath != null;
 
   /// The path is in the video unless burning it in failed; then it is drawn
   /// over the playback instead.
@@ -57,11 +64,40 @@ class _BarPathResultScreenState extends State<BarPathResultScreen> {
     unawaited(_video?.dispose());
     // The gallery has its own copy; the one kept for playback can go. A
     // video that only exists here (gallery save failed) is left alone.
-    final kept = widget.outcome.videoPath;
-    if (kept != null && widget.outcome.isInGallery) {
-      File(kept).delete().ignore();
+    if (widget.outcome.isInGallery) {
+      for (final kept in [
+        ?widget.outcome.videoPath,
+        ?widget.outcome.originalPath,
+      ]) {
+        File(kept).delete().ignore();
+      }
     }
     super.dispose();
+  }
+
+  Future<void> _uploadToYouTube() async {
+    final video = widget.outcome.videoPath;
+    if (video == null || _sharing) return;
+    final original = widget.outcome.originalPath;
+    final title = AppLocalizations.of(context).barPathTitle;
+    final choice = await showYouTubeUploadSheet(
+      context,
+      hasOverlayVersion: original != null,
+    );
+    if (choice == null || !mounted) return;
+    final path =
+        choice == YouTubeUploadChoice.withoutOverlay && original != null
+        ? original
+        : video;
+    setState(() => _sharing = true);
+    // A copy: the kept video is still playing here.
+    await shareRecordingToYouTube(
+      context,
+      path: path,
+      title: title,
+      copy: true,
+    );
+    if (mounted) setState(() => _sharing = false);
   }
 
   @override
@@ -97,7 +133,8 @@ class _BarPathResultScreenState extends State<BarPathResultScreen> {
                       );
                     }
                     return GestureDetector(
-                      onTap: () => value.isPlaying ? video.pause() : video.play(),
+                      onTap: () =>
+                          value.isPlaying ? video.pause() : video.play(),
                       child: AspectRatio(
                         aspectRatio: value.aspectRatio,
                         child: Stack(
@@ -160,6 +197,17 @@ class _BarPathResultScreenState extends State<BarPathResultScreen> {
             Text(l10n.barPathPlateNote, style: Chalk.caption),
           ],
           const SizedBox(height: 28),
+          if (_canUpload) ...[
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: _sharing ? null : _uploadToYouTube,
+              icon: const Icon(Icons.upload_rounded),
+              label: Text(l10n.youtubeUploadTitle),
+            ),
+            const SizedBox(height: 12),
+          ],
           FilledButton.icon(
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),

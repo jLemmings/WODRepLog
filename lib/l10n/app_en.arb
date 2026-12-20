@@ -454,5 +454,19 @@
   "barPathPeakSpeed": "Peak bar speed",
   "barPathNoData": "No plate was tracked in this video. Film from the side with the whole plate in view.",
   "barPathPlateNote": "Measured against a standard 45 cm plate.",
-  "barPathFilmAgain": "Film again"
+  "barPathFilmAgain": "Film again",
+  "youtubeUploadTitle": "Upload to YouTube",
+  "youtubeUploadBody": "Share this recording with the YouTube app. You set the title and privacy there.",
+  "youtubeWithOverlay": "With overlay",
+  "youtubeWithoutOverlay": "Without overlay",
+  "youtubeUploadVideo": "Upload video",
+  "notNow": "Not now",
+  "youtubeShareFailed": "Could not open YouTube: {error}",
+  "@youtubeShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

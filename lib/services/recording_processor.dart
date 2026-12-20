@@ -94,6 +94,7 @@ class RecordingOutcome {
     this.localPath,
     this.error,
     this.videoPath,
+    this.originalPath,
   });
 
   final RecordingOutcomeKind kind;
@@ -106,6 +107,10 @@ class RecordingOutcome {
   /// (for example to play it back). The caller deletes it when done.
   final String? videoPath;
 
+  /// The recording without overlay, when the caller asked to keep it and an
+  /// overlay was burned into [videoPath]. The caller deletes it when done.
+  final String? originalPath;
+
   bool get isInGallery => kind != RecordingOutcomeKind.keptLocally;
 }
 
@@ -115,11 +120,17 @@ class RecordingOutcome {
 class RecordingProcessor {
   const RecordingProcessor({
     required this.recordingsDirectory,
+    this.sharedDirectory,
     this.overlayService = const VideoOverlayService(),
     this.galleryService = const GalleryService(),
   });
 
   final Future<Directory> Function() recordingsDirectory;
+
+  /// Where videos handed to other apps wait to be read. Defaults to a
+  /// subfolder of [recordingsDirectory]; Android passes the cache folder,
+  /// which its file provider can serve.
+  final Future<Directory> Function()? sharedDirectory;
   final VideoOverlayService overlayService;
   final GalleryService galleryService;
 
@@ -128,9 +139,11 @@ class RecordingProcessor {
     required VideoOverlayRequest Function(String inputPath, String outputPath)
     buildRequest,
     bool keepVideo = false,
+    bool keepOriginal = false,
   }) async {
     final directory = await recordingsDirectory();
     await directory.create(recursive: true);
+    await _purgeShared();
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final rawPath = p.join(directory.path, 'wod_$stamp.mp4');
     await _move(recordedPath, rawPath);
@@ -167,12 +180,66 @@ class RecordingProcessor {
     }
 
     if (keepVideo) {
-      if (toSave != rawPath) await _deleteQuietly(rawPath);
-      return RecordingOutcome(kind, error: overlayError, videoPath: toSave);
+      final hasOriginal = toSave != rawPath;
+      if (hasOriginal && !keepOriginal) await _deleteQuietly(rawPath);
+      return RecordingOutcome(
+        kind,
+        error: overlayError,
+        videoPath: toSave,
+        originalPath: hasOriginal && keepOriginal ? rawPath : null,
+      );
     }
     await _deleteQuietly(rawPath);
     if (toSave != rawPath) await _deleteQuietly(toSave);
     return RecordingOutcome(kind, error: overlayError);
+  }
+
+  /// Hands a kept video over to another app. Sharing apps read the file
+  /// after we return (YouTube only when the upload starts), so it moves to a
+  /// folder that is cleared a day later instead of being deleted right away.
+  /// With [copy] the original stays, e.g. while it is still being played.
+  Future<String> keepForSharing(String path, {bool copy = false}) async {
+    final directory = await _sharedDirectory();
+    await directory.create(recursive: true);
+    final target = p.join(directory.path, p.basename(path));
+    if (copy) {
+      await File(path).copy(target);
+    } else {
+      await _move(path, target);
+    }
+    return target;
+  }
+
+  /// Deletes a kept video that is no longer needed.
+  Future<void> discard(String path) => _deleteQuietly(path);
+
+  /// Default subfolder of the recordings directory for shared videos.
+  static const sharedFolderName = 'shared';
+
+  /// How long a shared video stays available to the app it was shared with.
+  static const sharedRetention = Duration(days: 1);
+
+  Future<Directory> _sharedDirectory() async {
+    final custom = sharedDirectory;
+    if (custom != null) return custom();
+    return Directory(
+      p.join((await recordingsDirectory()).path, sharedFolderName),
+    );
+  }
+
+  Future<void> _purgeShared() async {
+    try {
+      final directory = await _sharedDirectory();
+      if (!await directory.exists()) return;
+      final cutoff = DateTime.now().subtract(sharedRetention);
+      await for (final entity in directory.list()) {
+        if (entity is File && (await entity.lastModified()).isBefore(cutoff)) {
+          await _deleteQuietly(entity.path);
+        }
+      }
+    } on FileSystemException {
+      // Best effort cleanup.
+    }
   }
 
   Future<void> _move(String from, String to) async {

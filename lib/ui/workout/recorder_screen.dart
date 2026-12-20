@@ -16,6 +16,7 @@ import 'overlay_panel.dart';
 import 'result_sheet.dart';
 import 'session_widgets.dart';
 import 'workout_labels.dart';
+import 'youtube_upload_sheet.dart';
 
 /// Films a workout with the timer and athlete details overlaid. The same
 /// session timeline drives the live overlay and the burned-in one.
@@ -225,8 +226,12 @@ class _RecorderScreenState extends State<RecorderScreen>
       return;
     }
 
-    final outcome = await _deps.recordingProcessor.process(
+    final processor = _deps.recordingProcessor;
+    // Both versions are kept for the YouTube offer after the result.
+    final outcome = await processor.process(
       recordedPath: file.path,
+      keepVideo: true,
+      keepOriginal: true,
       buildRequest: (input, output) => VideoOverlayRequest(
         inputPath: input,
         outputPath: output,
@@ -244,7 +249,10 @@ class _RecorderScreenState extends State<RecorderScreen>
         ),
       ),
     );
-    if (!mounted) return;
+    if (!mounted) {
+      await _discardKept(outcome);
+      return;
+    }
     setState(() => _isProcessing = false);
     showMessage(context, switch (outcome.kind) {
       RecordingOutcomeKind.savedWithOverlay => l10n.videoSaved,
@@ -276,7 +284,23 @@ class _RecorderScreenState extends State<RecorderScreen>
         if (mounted) showMessage(context, l10n.resultSaved);
       }
     }
+    if (mounted) {
+      final title = widget.setup.name.trim();
+      await offerYouTubeUpload(
+        context,
+        outcome: outcome,
+        title: title.isEmpty ? null : title,
+      );
+    } else {
+      await _discardKept(outcome);
+    }
     if (_camera == null && mounted) unawaited(_initializeCamera());
+  }
+
+  Future<void> _discardKept(RecordingOutcome outcome) async {
+    for (final path in [?outcome.videoPath, ?outcome.originalPath]) {
+      await _deps.recordingProcessor.discard(path);
+    }
   }
 
   List<OverlayLine> _metadataLines(OverlayLabels labels) {

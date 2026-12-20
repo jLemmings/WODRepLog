@@ -191,12 +191,9 @@ class _BarPathScreenState extends State<BarPathScreen>
       final circle = _tracker.update(frame);
       final recordingClock = _recordingClock;
       if (_isRecording && recordingClock != null && circle != null) {
-        (_builder ??= BarPathBuilder(frameAspect: frame.aspect)).add(
-          recordingClock.elapsed,
-          circle.x,
-          circle.y,
-          circle.radius,
-        );
+        (_builder ??= BarPathBuilder(
+          frameAspect: frame.aspect,
+        )).add(recordingClock.elapsed, circle.x, circle.y, circle.radius);
       }
       if (mounted) setState(() {});
     } finally {
@@ -257,6 +254,8 @@ class _BarPathScreenState extends State<BarPathScreen>
     final outcome = await _deps.recordingProcessor.process(
       recordedPath: file.path,
       keepVideo: true,
+      // The result screen offers both versions for YouTube.
+      keepOriginal: true,
       buildRequest: (input, output) => VideoOverlayRequest(
         inputPath: input,
         outputPath: output,
@@ -277,7 +276,12 @@ class _BarPathScreenState extends State<BarPathScreen>
         barPathAspect: path.frameAspect,
       ),
     );
-    if (!mounted) return;
+    if (!mounted) {
+      for (final kept in [?outcome.videoPath, ?outcome.originalPath]) {
+        await _deps.recordingProcessor.discard(kept);
+      }
+      return;
+    }
     setState(() => _isProcessing = false);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -362,7 +366,8 @@ class _BarPathScreenState extends State<BarPathScreen>
     final previewSize = camera.value.previewSize ?? const Size(1280, 720);
     final box = Size(previewSize.shortestSide, previewSize.longestSide);
     final state = _tracker.state;
-    final plate = _tracker.current ??
+    final plate =
+        _tracker.current ??
         (_tracker.candidates.isEmpty ? null : _tracker.candidates.first);
     final points = _builder?.points ?? const <BarPathPoint>[];
     final stats = _isRecording ? _builder?.build().stats : null;
@@ -411,9 +416,8 @@ class _BarPathScreenState extends State<BarPathScreen>
                 if (!_isRecording && !_isProcessing)
                   IconButton.filled(
                     style: _cameraButtonStyle,
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
                     icon: const Icon(Icons.arrow_back_rounded),
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -542,9 +546,7 @@ class _RecordButton extends StatelessWidget {
                 height: isRecording ? 30 : 58,
                 decoration: BoxDecoration(
                   color: Chalk.accent,
-                  borderRadius: BorderRadius.circular(
-                    isRecording ? 6 : 29,
-                  ),
+                  borderRadius: BorderRadius.circular(isRecording ? 6 : 29),
                 ),
               ),
             ),

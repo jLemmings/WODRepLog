@@ -21,6 +21,7 @@ import 'package:wodreplog/services/audio_cues.dart';
 import 'package:wodreplog/services/data_transfer_service.dart';
 import 'package:wodreplog/services/platform_services.dart';
 import 'package:wodreplog/services/recording_processor.dart';
+import 'package:wodreplog/services/video_share_service.dart';
 import 'package:wodreplog/theme.dart';
 
 import 'test_database.dart';
@@ -53,6 +54,28 @@ class FakeWakelock implements WakelockService {
     enabled = false;
     disables++;
   }
+}
+
+/// Records what would be handed to YouTube.
+class FakeVideoShare implements VideoShareService {
+  final shared = <({String path, String? title})>[];
+
+  /// Set to make the next share throw.
+  Object? error;
+
+  @override
+  MethodChannel get channel => throw UnimplementedError();
+
+  @override
+  Future<void> shareToYouTube(String path, {String? title}) async {
+    final failure = error;
+    if (failure != null) throw failure;
+    shared.add((path: path, title: title));
+  }
+
+  @override
+  Future<void> shareWithSystemSheet(String path, {String? title}) =>
+      shareToYouTube(path, title: title);
 }
 
 class FakeAppInfo implements AppInfoService {
@@ -95,6 +118,7 @@ class TestApp {
     )?
     dataTransfer,
     SessionClock Function()? sessionClock,
+    VideoShareService? videoShare,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final preferences = await SharedPreferences.getInstance();
@@ -127,6 +151,7 @@ class TestApp {
       cuePlayer: cues,
       wakelock: wakelock,
       appInfo: FakeAppInfo(version),
+      videoShare: videoShare ?? FakeVideoShare(),
       sessionClock: sessionClock,
     );
     return TestApp._(db, deps, cues, wakelock);
@@ -150,6 +175,7 @@ Future<TestApp> createTestApp(
   )?
   dataTransfer,
   SessionClock Function()? sessionClock,
+  VideoShareService? videoShare,
   Future<void> Function(TestApp app)? seed,
 }) async {
   final app = await tester.runAsync(() async {
@@ -161,6 +187,7 @@ Future<TestApp> createTestApp(
       exportDirectory: exportDirectory,
       dataTransfer: dataTransfer,
       sessionClock: sessionClock,
+      videoShare: videoShare,
     );
     await seed?.call(app);
     return app;

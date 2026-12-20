@@ -1,5 +1,7 @@
 package ch.joshuahemmings.wodreplog
 
+import android.content.ClipData
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -14,6 +16,7 @@ import android.net.Uri
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.core.content.FileProvider
 import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -33,6 +36,8 @@ import java.io.File
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
+
+private const val YOUTUBE_PACKAGE = "com.google.android.youtube"
 
 class MainActivity : FlutterActivity() {
     private var toneGenerator: ToneGenerator? = null
@@ -77,6 +82,27 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "ch.joshuahemmings.wodreplog/share",
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "shareToYouTube" -> {
+                    val path = call.argument<String>("path")
+                    if (path == null) {
+                        result.error("bad_args", "path is required", null)
+                    } else {
+                        try {
+                            result.success(shareToYouTube(path, call.argument<String>("title")))
+                        } catch (error: Exception) {
+                            result.error("share_failed", error.message, null)
+                        }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun playBeep(durationMs: Int) {
@@ -95,6 +121,28 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         stopBeep()
         super.onDestroy()
+    }
+
+    /**
+     * Opens the YouTube app's upload screen with the video. Returns false when
+     * YouTube is not installed, so Dart falls back to the share sheet.
+     */
+    private fun shareToYouTube(path: String, title: String?): Boolean {
+        val uri = FileProvider.getUriForFile(this, "$packageName.shared_videos", File(path))
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "video/mp4"
+            setPackage(YOUTUBE_PACKAGE)
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri(null, uri)
+            if (!title.isNullOrBlank()) {
+                putExtra(Intent.EXTRA_TITLE, title)
+                putExtra(Intent.EXTRA_SUBJECT, title)
+            }
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        if (intent.resolveActivity(packageManager) == null) return false
+        startActivity(intent)
+        return true
     }
 
     private fun readVersionName(): String {

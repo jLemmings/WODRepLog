@@ -222,5 +222,12 @@
   "barPathPeakSpeed": "Max. Stangentempo",
   "barPathNoData": "In diesem Video wurde keine Scheibe verfolgt. Filme von der Seite mit der ganzen Scheibe im Bild.",
   "barPathPlateNote": "Gemessen an einer 45-cm-Standardscheibe.",
-  "barPathFilmAgain": "Nochmal filmen"
+  "barPathFilmAgain": "Nochmal filmen",
+  "youtubeUploadTitle": "Auf YouTube hochladen",
+  "youtubeUploadBody": "Teile diese Aufnahme mit der YouTube-App. Titel und Sichtbarkeit legst du dort fest.",
+  "youtubeWithOverlay": "Mit Overlay",
+  "youtubeWithoutOverlay": "Ohne Overlay",
+  "youtubeUploadVideo": "Video hochladen",
+  "notNow": "Nicht jetzt",
+  "youtubeShareFailed": "YouTube konnte nicht geöffnet werden: {error}"
 }

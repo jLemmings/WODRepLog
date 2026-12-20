@@ -1432,6 +1432,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Film again'**
   String get barPathFilmAgain;
+
+  /// No description provided for @youtubeUploadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to YouTube'**
+  String get youtubeUploadTitle;
+
+  /// No description provided for @youtubeUploadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this recording with the YouTube app. You set the title and privacy there.'**
+  String get youtubeUploadBody;
+
+  /// No description provided for @youtubeWithOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'With overlay'**
+  String get youtubeWithOverlay;
+
+  /// No description provided for @youtubeWithoutOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Without overlay'**
+  String get youtubeWithoutOverlay;
+
+  /// No description provided for @youtubeUploadVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload video'**
+  String get youtubeUploadVideo;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @youtubeShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open YouTube: {error}'**
+  String youtubeShareFailed(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -66,6 +66,8 @@ dev_dependencies:
   sqflite_common_ffi: 2.4.8
   # Fake camera for recorder screen tests.
   camera_platform_interface: 2.15.1
+  # Fake video player for the bar path result screen tests.
+  video_player_platform_interface: 6.9.0
 # For information on the generic Dart part of this file, see the
 
 # following page: https://dart.dev/tools/pub/pubspec
