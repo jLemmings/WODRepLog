@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/jLemmings/WODRepLog/compare/v0.4.0...v0.4.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency flutter to v3.50.4 ([#159](https://github.com/jLemmings/WODRepLog/issues/159)) ([ddac3a9](https://github.com/jLemmings/WODRepLog/commit/ddac3a9253506cc13f7b8f8ebbecdf556ddb1d98))
+
 ## [0.4.0](https://github.com/jLemmings/WODRepLog/compare/v0.3.0...v0.4.0) (2026-12-20)
 
 
