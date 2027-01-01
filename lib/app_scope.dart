@@ -8,6 +8,7 @@ import 'services/audio_cues.dart';
 import 'services/data_transfer_service.dart';
 import 'services/platform_services.dart';
 import 'services/recording_processor.dart';
+import 'services/video_frame_service.dart';
 import 'services/video_share_service.dart';
 
 /// Everything screens need, created once in main() (or by tests).
@@ -24,6 +25,7 @@ class AppDependencies {
     this.wakelock = const WakelockService(),
     this.appInfo = const AppInfoService(),
     this.videoShare = const VideoShareService(),
+    this.videoFrames = const VideoFrameService(),
     this.sessionClock,
   });
 
@@ -38,6 +40,7 @@ class AppDependencies {
   final WakelockService wakelock;
   final AppInfoService appInfo;
   final VideoShareService videoShare;
+  final VideoFrameService videoFrames;
 
   /// Time source for workout sessions. Null uses a real stopwatch; tests and
   /// the store screenshots pass a fixed clock.

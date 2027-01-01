@@ -718,16 +718,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Film a lift from the side and see how straight the bar moved';
 
   @override
-  String get barPathSearching =>
-      'Film from the side with the whole plate in view';
-
-  @override
-  String get barPathFound => 'Plate found. Wrong one? Tap the right plate.';
-
-  @override
-  String get barPathLost => 'Plate lost. Keep it in view.';
-
-  @override
   String get barPathProcessing => 'Drawing the bar path…';
 
   @override
@@ -777,5 +767,66 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String youtubeShareFailed(String error) {
     return 'Could not open YouTube: $error';
+  }
+
+  @override
+  String get barPathFilmHint =>
+      'Film from the side with the whole lift in view. You pick the plate afterwards.';
+
+  @override
+  String get barPathPickTitle => 'Tap the plate';
+
+  @override
+  String get barPathPreparing => 'Preparing the video…';
+
+  @override
+  String get barPathPickHint =>
+      'Find a frame where the plate is clearly visible and tap its centre.';
+
+  @override
+  String get barPathPlateSelected =>
+      'Plate selected. Wrong one? Tap the right plate.';
+
+  @override
+  String get barPathNoPlateThere =>
+      'No plate found there. Tap the centre of the plate.';
+
+  @override
+  String barPathTrim(String start, String end) {
+    return 'Analyse from $start to $end';
+  }
+
+  @override
+  String get barPathPreviousFrame => 'Previous frame';
+
+  @override
+  String get barPathNextFrame => 'Next frame';
+
+  @override
+  String get barPathAnalyse => 'Analyse';
+
+  @override
+  String get barPathAnalysing => 'Following the plate…';
+
+  @override
+  String get barPathPlateOutsideRange =>
+      'The plate was picked outside the analysed part. Pick it again or widen the range.';
+
+  @override
+  String get barPathDiscardTitle => 'Discard this video?';
+
+  @override
+  String get barPathDiscardBody => 'It has not been analysed or saved yet.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get barPathUnsupported =>
+      'Bar path analysis is not available on this device.';
+
+  @override
+  String barPathDecodeFailed(String error) {
+    return 'The video could not be read: $error';
   }
 }

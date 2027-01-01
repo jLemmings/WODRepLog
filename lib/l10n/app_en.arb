@@ -443,9 +443,6 @@
   "showQualifiersSubtitle": "Log Open and qualifier attempts with division and leaderboard status.",
   "barPathTitle": "Bar path",
   "barPathDescription": "Film a lift from the side and see how straight the bar moved",
-  "barPathSearching": "Film from the side with the whole plate in view",
-  "barPathFound": "Plate found. Wrong one? Tap the right plate.",
-  "barPathLost": "Plate lost. Keep it in view.",
   "barPathProcessing": "Drawing the bar path…",
   "barPathHorizontalRange": "Horizontal range",
   "barPathMaxLeft": "Max left",
@@ -463,6 +460,40 @@
   "notNow": "Not now",
   "youtubeShareFailed": "Could not open YouTube: {error}",
   "@youtubeShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "barPathFilmHint": "Film from the side with the whole lift in view. You pick the plate afterwards.",
+  "barPathPickTitle": "Tap the plate",
+  "barPathPreparing": "Preparing the video…",
+  "barPathPickHint": "Find a frame where the plate is clearly visible and tap its centre.",
+  "barPathPlateSelected": "Plate selected. Wrong one? Tap the right plate.",
+  "barPathNoPlateThere": "No plate found there. Tap the centre of the plate.",
+  "barPathTrim": "Analyse from {start} to {end}",
+  "@barPathTrim": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "barPathPreviousFrame": "Previous frame",
+  "barPathNextFrame": "Next frame",
+  "barPathAnalyse": "Analyse",
+  "barPathAnalysing": "Following the plate…",
+  "barPathPlateOutsideRange": "The plate was picked outside the analysed part. Pick it again or widen the range.",
+  "barPathDiscardTitle": "Discard this video?",
+  "barPathDiscardBody": "It has not been analysed or saved yet.",
+  "discard": "Discard",
+  "barPathUnsupported": "Bar path analysis is not available on this device.",
+  "barPathDecodeFailed": "The video could not be read: {error}",
+  "@barPathDecodeFailed": {
     "placeholders": {
       "error": {
         "type": "String"

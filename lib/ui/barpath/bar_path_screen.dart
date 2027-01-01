@@ -5,19 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_scope.dart';
-import '../../application/plate_tracker.dart';
-import '../../domain/bar_path.dart';
-import '../../domain/overlay_lines.dart';
 import '../../l10n/app_localizations.dart';
-import '../../services/recording_processor.dart';
 import '../../theme.dart';
 import '../common/widgets.dart';
-import 'bar_path_painter.dart';
-import 'bar_path_result_screen.dart';
+import 'bar_path_pick_screen.dart';
 
-/// Films a lift from the side and follows the plate live: the camera finds
-/// the plate by itself (or the one the user taps), draws the bar path over
-/// the preview while recording, and burns it into the saved video.
+/// Films a lift from the side. Nothing is analysed while filming: after
+/// stopping, the user taps the plate on the recording and the whole video is
+/// analysed (see [BarPathPickScreen]).
 class BarPathScreen extends StatefulWidget {
   const BarPathScreen({super.key});
 
@@ -27,33 +22,24 @@ class BarPathScreen extends StatefulWidget {
 
 class _BarPathScreenState extends State<BarPathScreen>
     with WidgetsBindingObserver {
-  /// Frames are analysed at most this often (about 16 per second), which is
-  /// plenty for a bar path and keeps the UI smooth.
-  static const _frameInterval = Duration(milliseconds: 60);
-
   late AppDependencies _deps;
   bool _initialized = false;
   CameraController? _camera;
+  int _cameraIndex = 0;
   String? _cameraError;
   bool _cameraBusy = false;
   bool _cameraRequested = false;
 
-  final _tracker = PlateTracker();
-  final _clock = Stopwatch()..start();
-  Duration _lastFrameAt = -_frameInterval;
-  bool _analysing = false;
-  double _frameAspect = 9 / 16;
-
   bool _isRecording = false;
-  bool _isProcessing = false;
-  Stopwatch? _recordingClock;
-  BarPathBuilder? _builder;
+  bool _isStopping = false;
+
+  /// While the recording is being analysed the camera stays closed.
+  bool _pickerOpen = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // The analysis assumes an upright phone, like the preview.
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
@@ -64,6 +50,10 @@ class _BarPathScreenState extends State<BarPathScreen>
     _deps = AppScope.of(context);
     if (_initialized) return;
     _initialized = true;
+    final backIndex = _deps.cameras.indexWhere(
+      (camera) => camera.lensDirection == CameraLensDirection.back,
+    );
+    _cameraIndex = backIndex < 0 ? 0 : backIndex;
     unawaited(_initializeCamera());
     unawaited(_deps.wakelock.enable());
   }
@@ -73,13 +63,13 @@ class _BarPathScreenState extends State<BarPathScreen>
     if (state == AppLifecycleState.inactive) {
       if (_isRecording) {
         unawaited(_stopRecording());
-      } else if (!_isProcessing) {
+      } else if (!_isStopping) {
         final camera = _camera;
         _camera = null;
         unawaited(camera?.dispose());
       }
     } else if (state == AppLifecycleState.resumed) {
-      if (_camera == null && !_isProcessing && !_cameraBusy) {
+      if (_camera == null && !_isStopping && !_cameraBusy && !_pickerOpen) {
         unawaited(_initializeCamera());
       }
     }
@@ -95,8 +85,8 @@ class _BarPathScreenState extends State<BarPathScreen>
     super.dispose();
   }
 
-  /// Opens the back camera. Calls made while a setup runs are queued, never
-  /// run in parallel (CameraX rejects a second controller).
+  /// Opens the selected camera. Calls made while a setup runs are queued,
+  /// never run in parallel (CameraX rejects a second controller).
   Future<void> _initializeCamera() async {
     _cameraRequested = true;
     if (_cameraBusy) return;
@@ -117,10 +107,6 @@ class _BarPathScreenState extends State<BarPathScreen>
       setState(() => _cameraError = '');
       return;
     }
-    final description = cameras.firstWhere(
-      (camera) => camera.lensDirection == CameraLensDirection.back,
-      orElse: () => cameras.first,
-    );
     final previous = _camera;
     _camera = null;
     await previous?.dispose();
@@ -130,11 +116,7 @@ class _BarPathScreenState extends State<BarPathScreen>
       ResolutionPreset.high,
       ResolutionPreset.medium,
     ]) {
-      final controller = CameraController(
-        description,
-        preset,
-        imageFormatGroup: ImageFormatGroup.yuv420,
-      );
+      final controller = CameraController(cameras[_cameraIndex], preset);
       try {
         await controller.initialize();
       } on CameraException catch (error) {
@@ -143,83 +125,40 @@ class _BarPathScreenState extends State<BarPathScreen>
         if (error.code.contains('AccessDenied')) break;
         continue;
       }
-      if (!mounted) {
+      if (!mounted || _pickerOpen) {
         await controller.dispose();
         return;
       }
-      _tracker.reset();
       setState(() {
         _camera = controller;
         _cameraError = null;
       });
-      await _startAnalysis();
       return;
     }
     if (!mounted) return;
     setState(() => _cameraError = failure?.description ?? failure?.code ?? '');
   }
 
-  /// Streams preview frames to the tracker, so the plate is found before
-  /// recording starts.
-  Future<void> _startAnalysis() async {
-    final camera = _camera;
-    if (camera == null || camera.value.isStreamingImages) return;
-    try {
-      await camera.startImageStream(_onFrame);
-    } on CameraException {
-      // Without frames there is no live tracking, but filming still works.
-    }
-  }
-
-  void _onFrame(CameraImage image) {
-    final camera = _camera;
-    if (camera == null || _analysing) return;
-    final now = _clock.elapsed;
-    if (now - _lastFrameAt < _frameInterval) return;
-    _lastFrameAt = now;
-    _analysing = true;
-    try {
-      final plane = image.planes.first;
-      final frame = LumaFrame.fromPlane(
-        bytes: plane.bytes,
-        width: image.width,
-        height: image.height,
-        bytesPerRow: plane.bytesPerRow,
-        rotationDegrees: camera.description.sensorOrientation,
-      );
-      _frameAspect = frame.aspect;
-      final circle = _tracker.update(frame);
-      final recordingClock = _recordingClock;
-      if (_isRecording && recordingClock != null && circle != null) {
-        (_builder ??= BarPathBuilder(
-          frameAspect: frame.aspect,
-        )).add(recordingClock.elapsed, circle.x, circle.y, circle.radius);
-      }
-      if (mounted) setState(() {});
-    } finally {
-      _analysing = false;
-    }
+  Future<void> _switchCamera() async {
+    if (_isRecording || _deps.cameras.length < 2) return;
+    _cameraIndex = (_cameraIndex + 1) % _deps.cameras.length;
+    await _initializeCamera();
   }
 
   Future<void> _startRecording() async {
     final camera = _camera;
-    if (camera == null || _isRecording || _isProcessing) return;
+    if (camera == null || _isRecording || _isStopping) return;
     final l10n = AppLocalizations.of(context);
     try {
-      if (camera.value.isStreamingImages) await camera.stopImageStream();
-      _builder = null;
-      // The same frames keep feeding the tracker while the video records.
-      await camera.startVideoRecording(onAvailable: _onFrame);
+      await camera.startVideoRecording();
     } on CameraException catch (error) {
       if (!mounted) return;
       showMessage(
         context,
         l10n.errorStartingRecording(error.description ?? error.code),
       );
-      await _startAnalysis();
       return;
     }
-    _recordingClock = Stopwatch()..start();
     setState(() => _isRecording = true);
   }
 
@@ -227,10 +166,9 @@ class _BarPathScreenState extends State<BarPathScreen>
     final camera = _camera;
     if (camera == null || !_isRecording) return;
     final l10n = AppLocalizations.of(context);
-    _recordingClock?.stop();
     setState(() {
       _isRecording = false;
-      _isProcessing = true;
+      _isStopping = true;
     });
 
     XFile file;
@@ -238,76 +176,31 @@ class _BarPathScreenState extends State<BarPathScreen>
       file = await camera.stopVideoRecording();
     } on CameraException catch (error) {
       if (mounted) {
-        setState(() => _isProcessing = false);
+        setState(() => _isStopping = false);
         showMessage(
           context,
           l10n.errorStoppingRecording(error.description ?? error.code),
         );
-        await _startAnalysis();
       }
       return;
     }
+    if (!mounted) return;
 
-    final path = _builder?.build() ?? BarPath.empty;
-    final stats = path.stats;
-    final locale = l10n.localeName;
-    final outcome = await _deps.recordingProcessor.process(
-      recordedPath: file.path,
-      keepVideo: true,
-      // The result screen offers both versions for YouTube.
-      keepOriginal: true,
-      buildRequest: (input, output) => VideoOverlayRequest(
-        inputPath: input,
-        outputPath: output,
-        metadataLines: [
-          if (stats != null) ...[
-            OverlayLine(
-              l10n.barPathHorizontalRange,
-              formatCm(stats.horizontalRangeCm, locale),
-            ),
-            OverlayLine(
-              l10n.barPathPeakSpeed,
-              formatSpeed(stats.peakSpeedMetersPerSecond, locale),
-            ),
-          ],
-        ],
-        timerFrames: const [],
-        barPath: path.points,
-        barPathAspect: path.frameAspect,
-      ),
-    );
-    if (!mounted) {
-      for (final kept in [?outcome.videoPath, ?outcome.originalPath]) {
-        await _deps.recordingProcessor.discard(kept);
-      }
-      return;
-    }
-    setState(() => _isProcessing = false);
+    // The camera is closed while the recording is analysed: decoding the
+    // video needs the phone's video hardware too.
+    _pickerOpen = true;
+    _camera = null;
+    await camera.dispose();
+    if (!mounted) return;
+    setState(() => _isStopping = false);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => BarPathResultScreen(path: path, outcome: outcome),
+        builder: (context) => BarPathPickScreen(videoPath: file.path),
       ),
     );
-    if (!mounted) return;
-    _tracker.reset();
-    _builder = null;
-    if (_camera == null) {
-      unawaited(_initializeCamera());
-    } else {
-      await _startAnalysis();
-    }
+    _pickerOpen = false;
+    if (mounted) unawaited(_initializeCamera());
   }
-
-  /// A tap on the preview picks the plate there.
-  void _onTap(Offset position, Size size) {
-    final factor = _frameAspect / (size.width / size.height);
-    var x = position.dx / size.width;
-    if (_isFrontCamera) x = 1 - x;
-    _tracker.selectNear(0.5 + (x - 0.5) / factor, position.dy / size.height);
-  }
-
-  bool get _isFrontCamera =>
-      _camera?.description.lensDirection == CameraLensDirection.front;
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +242,7 @@ class _BarPathScreenState extends State<BarPathScreen>
     }
 
     return PopScope(
-      canPop: !_isRecording && !_isProcessing,
+      canPop: !_isRecording && !_isStopping,
       child: Scaffold(
         backgroundColor: Colors.black,
         body: camera == null || !camera.value.isInitialized
@@ -361,22 +254,9 @@ class _BarPathScreenState extends State<BarPathScreen>
 
   Widget _buildCamera(BuildContext context, CameraController camera) {
     final l10n = AppLocalizations.of(context);
-    // Portrait box with the preview's proportions; the path is painted in
-    // the same box, so it lines up with the picture.
     final previewSize = camera.value.previewSize ?? const Size(1280, 720);
     final box = Size(previewSize.shortestSide, previewSize.longestSide);
-    final state = _tracker.state;
-    final plate =
-        _tracker.current ??
-        (_tracker.candidates.isEmpty ? null : _tracker.candidates.first);
-    final points = _builder?.points ?? const <BarPathPoint>[];
-    final stats = _isRecording ? _builder?.build().stats : null;
-
-    final hint = switch (state) {
-      PlateTrackState.searching => l10n.barPathSearching,
-      PlateTrackState.locked => l10n.barPathFound,
-      PlateTrackState.lost => l10n.barPathLost,
-    };
+    final idle = !_isRecording && !_isStopping;
 
     return Stack(
       fit: StackFit.expand,
@@ -386,25 +266,7 @@ class _BarPathScreenState extends State<BarPathScreen>
           child: SizedBox(
             width: box.width,
             height: box.height,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (details) => _onTap(details.localPosition, box),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CameraPreview(camera),
-                  CustomPaint(
-                    painter: BarPathPainter(
-                      points: points,
-                      sourceAspect: _frameAspect,
-                      plate: plate,
-                      plateLocked: state == PlateTrackState.locked,
-                      mirror: _isFrontCamera,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            child: CameraPreview(camera),
           ),
         ),
         SafeArea(
@@ -413,7 +275,7 @@ class _BarPathScreenState extends State<BarPathScreen>
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!_isRecording && !_isProcessing)
+                if (idle)
                   IconButton.filled(
                     style: _cameraButtonStyle,
                     tooltip: MaterialLocalizations.of(context)
@@ -422,7 +284,15 @@ class _BarPathScreenState extends State<BarPathScreen>
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 const SizedBox(width: 8),
-                Expanded(child: _Chip(text: hint)),
+                Expanded(child: _Chip(text: l10n.barPathFilmHint)),
+                const SizedBox(width: 8),
+                if (idle && _deps.cameras.length > 1)
+                  IconButton.filled(
+                    style: _cameraButtonStyle,
+                    tooltip: l10n.switchCamera,
+                    icon: const Icon(Icons.cameraswitch_rounded),
+                    onPressed: _switchCamera,
+                  ),
               ],
             ),
           ),
@@ -432,47 +302,22 @@ class _BarPathScreenState extends State<BarPathScreen>
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 18),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (stats != null) ...[
-                    _Chip(
-                      text:
-                          '${l10n.barPathHorizontalRange}: '
-                          '${formatCm(stats.horizontalRangeCm, l10n.localeName)}',
-                    ),
-                    const SizedBox(height: 14),
-                  ],
-                  _RecordButton(
-                    isRecording: _isRecording,
-                    label: _isRecording ? l10n.stop : l10n.start,
-                    onPressed: _isProcessing
-                        ? null
-                        : _isRecording
-                        ? _stopRecording
-                        : _startRecording,
-                  ),
-                ],
+              child: _RecordButton(
+                isRecording: _isRecording,
+                label: _isRecording ? l10n.stop : l10n.start,
+                onPressed: _isStopping
+                    ? null
+                    : _isRecording
+                    ? _stopRecording
+                    : _startRecording,
               ),
             ),
           ),
         ),
-        if (_isProcessing)
-          ColoredBox(
-            color: const Color(0x99000000),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.barPathProcessing,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
-                  ),
-                ],
-              ),
-            ),
+        if (_isStopping)
+          const ColoredBox(
+            color: Color(0x99000000),
+            child: Center(child: CircularProgressIndicator()),
           ),
       ],
     );
@@ -524,15 +369,16 @@ class _RecordButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Semantics(
-          button: true,
-          label: label,
-          child: GestureDetector(
-            onTap: onPressed,
-            child: Container(
+    // The label is part of the button, like on the workout recorder.
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
               width: 78,
               height: 78,
               decoration: BoxDecoration(
@@ -550,18 +396,18 @@ class _RecordButton extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+            const SizedBox(height: 6),
+            Text(
+              label.toUpperCase(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          label.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
