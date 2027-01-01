@@ -84,7 +84,7 @@ jobs:
         if: ${{ inputs.upload }}
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "4.0"
+          ruby-version: "4.1"
 
       - name: Install fastlane
         if: ${{ inputs.upload }}
