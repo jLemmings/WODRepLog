@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/jLemmings/WODRepLog/compare/v0.4.1...v0.4.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* improve tracking ([#165](https://github.com/jLemmings/WODRepLog/issues/165)) ([30ce9ef](https://github.com/jLemmings/WODRepLog/commit/30ce9effe0ff2caa5602c9c1bf898a4d8948f35b))
+
 ## [0.4.1](https://github.com/jLemmings/WODRepLog/compare/v0.4.0...v0.4.1) (2026-12-23)
 
 
