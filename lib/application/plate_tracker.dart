@@ -1,10 +1,11 @@
-/// Finds and follows a barbell plate in camera frames, filmed from the side.
+/// Finds barbell plates in video frames, filmed from the side.
 ///
-/// From the side a plate is the largest clear circle in the picture, so the
-/// detector looks for circles: edge pixels vote for the centre that lies one
-/// radius away along their gradient (a Hough transform), and every candidate
-/// is checked for how much of its rim is actually there. Frames are small
-/// (about 200 px), which keeps this fast enough to run live in Dart.
+/// From the side a plate is a clear circle, so the detector looks for
+/// circles: edge pixels vote for the centre that lies one radius away along
+/// their gradient (a Hough transform), and every candidate is checked for
+/// how much of its rim is actually there. Frames are small (about 320 px on
+/// the long side), which keeps this fast in Dart. Following the plate
+/// through a video is [BarPathAnalyzer]'s job (bar_path_analyzer.dart).
 library;
 
 import 'dart:math' as math;
@@ -15,55 +16,26 @@ class LumaFrame {
   LumaFrame(this.width, this.height, this.pixels)
     : assert(pixels.length >= width * height);
 
-  /// Downsamples a camera luma (Y) plane, which comes in sensor orientation,
-  /// and turns it upright by [rotationDegrees] clockwise.
-  factory LumaFrame.fromPlane({
-    required Uint8List bytes,
-    required int width,
-    required int height,
-    required int bytesPerRow,
-    required int rotationDegrees,
-    int targetLongSide = 200,
-  }) {
-    final step = math.max(1, math.max(width, height) ~/ targetLongSide);
-    final sw = width ~/ step;
-    final sh = height ~/ step;
-    final rotation = ((rotationDegrees % 360) + 360) % 360;
-    final quarter = rotation == 90 || rotation == 270;
-    final ow = quarter ? sh : sw;
-    final oh = quarter ? sw : sh;
-    final out = Uint8List(ow * oh);
-    for (var sy = 0; sy < sh; sy++) {
-      final row = sy * step * bytesPerRow;
-      for (var sx = 0; sx < sw; sx++) {
-        final value = bytes[row + sx * step];
-        final int ox;
-        final int oy;
-        switch (rotation) {
-          case 90:
-            ox = sh - 1 - sy;
-            oy = sx;
-          case 180:
-            ox = sw - 1 - sx;
-            oy = sh - 1 - sy;
-          case 270:
-            ox = sy;
-            oy = sw - 1 - sx;
-          default:
-            ox = sx;
-            oy = sy;
-        }
-        out[oy * ow + ox] = value;
-      }
-    }
-    return LumaFrame(ow, oh, out);
-  }
-
   final int width;
   final int height;
   final Uint8List pixels;
 
   double get aspect => width / height;
+
+  /// The part of the frame from ([left], [top]), [cropWidth] × [cropHeight]
+  /// pixels, clamped to the frame.
+  LumaFrame crop(int left, int top, int cropWidth, int cropHeight) {
+    final x0 = left.clamp(0, width - 1);
+    final y0 = top.clamp(0, height - 1);
+    final w = math.min(cropWidth, width - x0);
+    final h = math.min(cropHeight, height - y0);
+    final out = Uint8List(w * h);
+    for (var y = 0; y < h; y++) {
+      final from = (y0 + y) * width + x0;
+      out.setRange(y * w, y * w + w, pixels, from);
+    }
+    return LumaFrame(w, h, out);
+  }
 }
 
 /// A circle found in a frame. [x] and [y] are fractions of the frame width
@@ -231,8 +203,16 @@ class PlateDetector {
   }
 
   void _suppress(Uint8List mask, int w, int h, int px, int py, int radius) {
-    for (var y = math.max(0, py - radius); y <= math.min(h - 1, py + radius); y++) {
-      for (var x = math.max(0, px - radius); x <= math.min(w - 1, px + radius); x++) {
+    for (
+      var y = math.max(0, py - radius);
+      y <= math.min(h - 1, py + radius);
+      y++
+    ) {
+      for (
+        var x = math.max(0, px - radius);
+        x <= math.min(w - 1, px + radius);
+        x++
+      ) {
         mask[y * w + x] = 1;
       }
     }
@@ -408,197 +388,5 @@ class _Edges {
     nx[count] = gx;
     ny[count] = gy;
     count++;
-  }
-}
-
-enum PlateTrackState {
-  /// Looking for a plate.
-  searching,
-
-  /// Following a plate.
-  locked,
-
-  /// The plate was not found in the last frames; still looking near it.
-  lost,
-}
-
-/// Follows one plate from frame to frame.
-///
-/// It locks onto the most plate-like circle once it was seen in a few frames
-/// in a row (or at once, after a tap), then only accepts circles of about the
-/// same size close to the last position, so other round things in the gym do
-/// not steal the track.
-class PlateTracker {
-  PlateTracker({this.detector = const PlateDetector()});
-
-  final PlateDetector detector;
-
-  /// Frames a new candidate must be seen in before locking.
-  static const confirmFrames = 3;
-
-  /// Missed frames before giving up on the plate (about 3 s at 15 fps).
-  static const maxMisses = 45;
-
-  /// Rim completeness a circle needs before the tracker locks onto it on its
-  /// own. Background "circles" (arcs of racks, lamps, edges) score lower.
-  static const lockScore = 0.62;
-
-  PlateTrackState state = PlateTrackState.searching;
-
-  /// Smoothed position of the followed plate.
-  PlateCircle? current;
-
-  /// Circles of the last frame, for drawing hints and for taps.
-  List<PlateCircle> candidates = const [];
-
-  PlateCircle? _pending;
-  int _confirmed = 0;
-  int _misses = 0;
-  double _vx = 0;
-  double _vy = 0;
-  (double, double)? _tap;
-  int _tapFrames = 0;
-  double _aspect = 1;
-
-  /// Locks onto the plate nearest to ([x], [y]) in the next frames.
-  void selectNear(double x, double y) {
-    _tap = (x, y);
-    _tapFrames = 0;
-  }
-
-  void reset() {
-    state = PlateTrackState.searching;
-    current = null;
-    candidates = const [];
-    _pending = null;
-    _confirmed = 0;
-    _misses = 0;
-    _vx = 0;
-    _vy = 0;
-    _tap = null;
-  }
-
-  /// Processes one frame and returns the followed plate, if any.
-  PlateCircle? update(LumaFrame frame) {
-    _aspect = frame.aspect;
-    candidates = detector.detect(frame);
-
-    final tap = _tap;
-    if (tap != null) {
-      final picked = _nearest(candidates, tap.$1, tap.$2, maxDistance: 0.3);
-      if (picked != null) {
-        _tap = null;
-        _lock(picked);
-        return current;
-      }
-      if (++_tapFrames > 15) _tap = null;
-    }
-
-    final followed = current;
-    if (followed == null) {
-      _search();
-      return current;
-    }
-
-    // Expect the plate where its recent motion points, and prefer complete
-    // rims close to that spot. A plate keeps its size, so circles of a
-    // clearly different size are never taken.
-    final predictedX = followed.x + _vx;
-    final predictedY = followed.y + _vy;
-    final maxJump =
-        followed.radius * (state == PlateTrackState.locked ? 1.2 : 2.0);
-    PlateCircle? match;
-    var matchValue = 0.0;
-    for (final candidate in candidates) {
-      final ratio = candidate.radius / followed.radius;
-      if (ratio < 0.85 || ratio > 1.18) continue;
-      final d = candidate.distanceTo(predictedX, predictedY, _aspect);
-      if (d > maxJump) continue;
-      final closeness = d / (0.6 * followed.radius);
-      final value = candidate.score * math.exp(-closeness * closeness);
-      if (value > matchValue) {
-        match = candidate;
-        matchValue = value;
-      }
-    }
-
-    if (match == null) {
-      _misses++;
-      _vx *= 0.5;
-      _vy *= 0.5;
-      state = _misses > maxMisses
-          ? PlateTrackState.searching
-          : PlateTrackState.lost;
-      if (state == PlateTrackState.searching) {
-        current = null;
-        _vx = 0;
-        _vy = 0;
-      }
-      return null;
-    }
-
-    _misses = 0;
-    state = PlateTrackState.locked;
-    // Light smoothing against jitter; the radius barely changes, so it is
-    // smoothed much more.
-    final x = followed.x + (match.x - followed.x) * 0.85;
-    final y = followed.y + (match.y - followed.y) * 0.85;
-    _vx = 0.5 * _vx + 0.5 * (x - followed.x);
-    _vy = 0.5 * _vy + 0.5 * (y - followed.y);
-    current = PlateCircle(
-      x: x,
-      y: y,
-      radius: followed.radius + (match.radius - followed.radius) * 0.15,
-      score: match.score,
-    );
-    return current;
-  }
-
-  void _search() {
-    final best = candidates.isEmpty ? null : candidates.first;
-    if (best == null || best.score < lockScore) {
-      _pending = null;
-      _confirmed = 0;
-      return;
-    }
-    final pending = _pending;
-    final same = pending != null &&
-        best.distanceTo(pending.x, pending.y, _aspect) < pending.radius * 0.5 &&
-        (best.radius / pending.radius - 1).abs() < 0.2;
-    _pending = best;
-    _confirmed = same ? _confirmed + 1 : 1;
-    if (_confirmed >= confirmFrames) _lock(best);
-  }
-
-  void _lock(PlateCircle circle) {
-    current = circle;
-    state = PlateTrackState.locked;
-    _misses = 0;
-    _vx = 0;
-    _vy = 0;
-    _pending = null;
-    _confirmed = 0;
-  }
-
-  PlateCircle? _nearest(
-    List<PlateCircle> circles,
-    double x,
-    double y, {
-    required double maxDistance,
-  }) {
-    PlateCircle? nearest;
-    var best = maxDistance;
-    for (final circle in circles) {
-      // A tap anywhere on the plate counts, not only near its centre.
-      final d = math.max(
-        0.0,
-        circle.distanceTo(x, y, _aspect) - circle.radius,
-      );
-      if (d <= best) {
-        best = d;
-        nearest = circle;
-      }
-    }
-    return nearest;
   }
 }

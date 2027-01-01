@@ -722,17 +722,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Filme einen Lift von der Seite und sieh, wie gerade die Stange lief';
 
   @override
-  String get barPathSearching =>
-      'Filme von der Seite, die ganze Hantelscheibe im Bild';
-
-  @override
-  String get barPathFound =>
-      'Scheibe erkannt. Falsche? Tippe auf die richtige.';
-
-  @override
-  String get barPathLost => 'Scheibe verloren. Halte sie im Bild.';
-
-  @override
   String get barPathProcessing => 'Stangenweg wird gezeichnet…';
 
   @override
@@ -782,5 +771,67 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String youtubeShareFailed(String error) {
     return 'YouTube konnte nicht geöffnet werden: $error';
+  }
+
+  @override
+  String get barPathFilmHint =>
+      'Filme von der Seite, mit dem ganzen Lift im Bild. Die Scheibe wählst du danach aus.';
+
+  @override
+  String get barPathPickTitle => 'Tippe auf die Scheibe';
+
+  @override
+  String get barPathPreparing => 'Video wird vorbereitet…';
+
+  @override
+  String get barPathPickHint =>
+      'Suche ein Bild, auf dem die Scheibe gut zu sehen ist, und tippe auf ihre Mitte.';
+
+  @override
+  String get barPathPlateSelected =>
+      'Scheibe gewählt. Falsche? Tippe auf die richtige.';
+
+  @override
+  String get barPathNoPlateThere =>
+      'Dort wurde keine Scheibe gefunden. Tippe auf die Mitte der Scheibe.';
+
+  @override
+  String barPathTrim(String start, String end) {
+    return 'Auswerten von $start bis $end';
+  }
+
+  @override
+  String get barPathPreviousFrame => 'Vorheriges Bild';
+
+  @override
+  String get barPathNextFrame => 'Nächstes Bild';
+
+  @override
+  String get barPathAnalyse => 'Auswerten';
+
+  @override
+  String get barPathAnalysing => 'Scheibe wird verfolgt…';
+
+  @override
+  String get barPathPlateOutsideRange =>
+      'Die Scheibe wurde ausserhalb des ausgewerteten Teils gewählt. Wähle sie neu oder erweitere den Bereich.';
+
+  @override
+  String get barPathDiscardTitle => 'Video verwerfen?';
+
+  @override
+  String get barPathDiscardBody =>
+      'Es wurde noch nicht ausgewertet oder gespeichert.';
+
+  @override
+  String get discard => 'Verwerfen';
+
+  @override
+  String get barPathUnsupported =>
+      'Die Stangenweg-Analyse ist auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String barPathDecodeFailed(String error) {
+    return 'Das Video konnte nicht gelesen werden: $error';
   }
 }

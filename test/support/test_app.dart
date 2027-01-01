@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:camera/camera.dart';
@@ -12,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:wodreplog/app.dart';
 import 'package:wodreplog/app_scope.dart';
+import 'package:wodreplog/application/decoded_frames.dart';
 import 'package:wodreplog/application/workout_session_controller.dart';
 import 'package:wodreplog/data/repositories.dart';
 import 'package:wodreplog/data/settings_controller.dart';
@@ -21,6 +23,7 @@ import 'package:wodreplog/services/audio_cues.dart';
 import 'package:wodreplog/services/data_transfer_service.dart';
 import 'package:wodreplog/services/platform_services.dart';
 import 'package:wodreplog/services/recording_processor.dart';
+import 'package:wodreplog/services/video_frame_service.dart';
 import 'package:wodreplog/services/video_share_service.dart';
 import 'package:wodreplog/theme.dart';
 
@@ -53,6 +56,41 @@ class FakeWakelock implements WakelockService {
   Future<void> disable() async {
     enabled = false;
     disables++;
+  }
+}
+
+/// Stands in for the Android frame decoder.
+class FakeVideoFrames implements VideoFrameService {
+  FakeVideoFrames({this.build, this.error});
+
+  /// Writes the frames to the output path and describes them.
+  DecodedFrames Function(String outputPath)? build;
+
+  /// Thrown instead of decoding (e.g. [MissingPluginException]).
+  Object? error;
+
+  /// When set, decoding waits for it.
+  Completer<void>? gate;
+
+  final decoded = <String>[];
+
+  @override
+  MethodChannel get channel => throw UnimplementedError();
+
+  @override
+  Future<DecodedFrames> decode(
+    String videoPath, {
+    required String outputPath,
+    void Function(double progress)? onProgress,
+  }) async {
+    decoded.add(videoPath);
+    onProgress?.call(0.5);
+    await gate?.future;
+    final failure = error;
+    if (failure != null) throw failure;
+    final builder = build;
+    if (builder == null) throw MissingPluginException();
+    return builder(outputPath);
   }
 }
 
@@ -119,6 +157,7 @@ class TestApp {
     dataTransfer,
     SessionClock Function()? sessionClock,
     VideoShareService? videoShare,
+    VideoFrameService? videoFrames,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final preferences = await SharedPreferences.getInstance();
@@ -152,6 +191,7 @@ class TestApp {
       wakelock: wakelock,
       appInfo: FakeAppInfo(version),
       videoShare: videoShare ?? FakeVideoShare(),
+      videoFrames: videoFrames ?? FakeVideoFrames(),
       sessionClock: sessionClock,
     );
     return TestApp._(db, deps, cues, wakelock);
@@ -176,6 +216,7 @@ Future<TestApp> createTestApp(
   dataTransfer,
   SessionClock Function()? sessionClock,
   VideoShareService? videoShare,
+  VideoFrameService? videoFrames,
   Future<void> Function(TestApp app)? seed,
 }) async {
   final app = await tester.runAsync(() async {
@@ -188,6 +229,7 @@ Future<TestApp> createTestApp(
       dataTransfer: dataTransfer,
       sessionClock: sessionClock,
       videoShare: videoShare,
+      videoFrames: videoFrames,
     );
     await seed?.call(app);
     return app;

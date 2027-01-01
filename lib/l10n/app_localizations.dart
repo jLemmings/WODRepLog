@@ -1361,24 +1361,6 @@ abstract class AppLocalizations {
   /// **'Film a lift from the side and see how straight the bar moved'**
   String get barPathDescription;
 
-  /// No description provided for @barPathSearching.
-  ///
-  /// In en, this message translates to:
-  /// **'Film from the side with the whole plate in view'**
-  String get barPathSearching;
-
-  /// No description provided for @barPathFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Plate found. Wrong one? Tap the right plate.'**
-  String get barPathFound;
-
-  /// No description provided for @barPathLost.
-  ///
-  /// In en, this message translates to:
-  /// **'Plate lost. Keep it in view.'**
-  String get barPathLost;
-
   /// No description provided for @barPathProcessing.
   ///
   /// In en, this message translates to:
@@ -1474,6 +1456,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open YouTube: {error}'**
   String youtubeShareFailed(String error);
+
+  /// No description provided for @barPathFilmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Film from the side with the whole lift in view. You pick the plate afterwards.'**
+  String get barPathFilmHint;
+
+  /// No description provided for @barPathPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the plate'**
+  String get barPathPickTitle;
+
+  /// No description provided for @barPathPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the video…'**
+  String get barPathPreparing;
+
+  /// No description provided for @barPathPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a frame where the plate is clearly visible and tap its centre.'**
+  String get barPathPickHint;
+
+  /// No description provided for @barPathPlateSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate selected. Wrong one? Tap the right plate.'**
+  String get barPathPlateSelected;
+
+  /// No description provided for @barPathNoPlateThere.
+  ///
+  /// In en, this message translates to:
+  /// **'No plate found there. Tap the centre of the plate.'**
+  String get barPathNoPlateThere;
+
+  /// No description provided for @barPathTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse from {start} to {end}'**
+  String barPathTrim(String start, String end);
+
+  /// No description provided for @barPathPreviousFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous frame'**
+  String get barPathPreviousFrame;
+
+  /// No description provided for @barPathNextFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Next frame'**
+  String get barPathNextFrame;
+
+  /// No description provided for @barPathAnalyse.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse'**
+  String get barPathAnalyse;
+
+  /// No description provided for @barPathAnalysing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following the plate…'**
+  String get barPathAnalysing;
+
+  /// No description provided for @barPathPlateOutsideRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The plate was picked outside the analysed part. Pick it again or widen the range.'**
+  String get barPathPlateOutsideRange;
+
+  /// No description provided for @barPathDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this video?'**
+  String get barPathDiscardTitle;
+
+  /// No description provided for @barPathDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It has not been analysed or saved yet.'**
+  String get barPathDiscardBody;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @barPathUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar path analysis is not available on this device.'**
+  String get barPathUnsupported;
+
+  /// No description provided for @barPathDecodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The video could not be read: {error}'**
+  String barPathDecodeFailed(String error);
 }
 
 class _AppLocalizationsDelegate

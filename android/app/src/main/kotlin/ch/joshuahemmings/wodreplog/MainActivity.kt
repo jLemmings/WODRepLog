@@ -13,6 +13,8 @@ import android.media.AudioManager
 import android.media.MediaMetadataRetriever
 import android.media.ToneGenerator
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -83,6 +85,17 @@ class MainActivity : FlutterActivity() {
             }
         }
 
+        val framesChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "ch.joshuahemmings.wodreplog/video_frames",
+        )
+        framesChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "decodeFrames" -> decodeFrames(framesChannel, call.arguments as? Map<*, *>, result)
+                else -> result.notImplemented()
+            }
+        }
+
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "ch.joshuahemmings.wodreplog/share",
@@ -121,6 +134,41 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         stopBeep()
         super.onDestroy()
+    }
+
+    /**
+     * Decodes a recording into grayscale frames for the bar path analysis on
+     * a background thread. Progress goes back to Dart as `progress` calls.
+     */
+    private fun decodeFrames(channel: MethodChannel, arguments: Map<*, *>?, result: MethodChannel.Result) {
+        val input = arguments?.get("inputPath") as? String
+        val output = arguments?.get("outputPath") as? String
+        if (input == null || output == null) {
+            result.error("bad_args", "inputPath and outputPath are required", null)
+            return
+        }
+        val longSide = (arguments["longSide"] as? Number)?.toInt() ?: 320
+        val maxFps = (arguments["maxFps"] as? Number)?.toInt() ?: 60
+        val main = Handler(Looper.getMainLooper())
+        Thread {
+            try {
+                val decoded = VideoFrameDecoder(input, output, longSide, maxFps).decode { progress ->
+                    main.post { channel.invokeMethod("progress", progress) }
+                }
+                main.post {
+                    result.success(
+                        mapOf(
+                            "width" to decoded.width,
+                            "height" to decoded.height,
+                            "timestampsUs" to decoded.timestampsUs,
+                        ),
+                    )
+                }
+            } catch (error: Exception) {
+                File(output).delete()
+                main.post { result.error("decode_failed", error.message ?: error.toString(), null) }
+            }
+        }.start()
     }
 
     /**
